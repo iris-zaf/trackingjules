@@ -1147,11 +1147,12 @@ class ModelTrackingTrackingsa extends Model {
 					td.track_status_id,
 					tds.track_status_name,
 					COUNT(*) AS total,
-					IF(tm_new.mega_voucher LIKE 'SUPERHB-%', 'SUPERHB', IF(tm_new.mega_voucher LIKE 'HB-%', 'HB', 'NONE')) as mega_type
+					IF(tm_new_shb.track_id_group IS NOT NULL, 'SUPERHB', IF(tm_new_hb.track_id_group IS NOT NULL, 'HB', 'NONE')) as mega_type
 				FROM oc_track_details td
 				LEFT JOIN oc_track_master tm ON tm.track_id_group = td.track_id_group
 				LEFT JOIN oc_track_param_details_status tds ON tds.track_status_id = td.track_status_id
-				LEFT JOIN oc_track_master tm_new ON (tm_new.mega_voucher = CONCAT('HB-', td.track_id_group) OR tm_new.mega_voucher = CONCAT('SUPERHB-', td.track_id_group))
+				LEFT JOIN oc_track_master tm_new_hb ON tm_new_hb.mega_voucher = CONCAT('HB-', td.track_id_group)
+				LEFT JOIN oc_track_master tm_new_shb ON tm_new_shb.mega_voucher = CONCAT('SUPERHB-', td.track_id_group)
 				WHERE 1=1 AND tm.track_id_group >=". (defined('COUNTER') ? COUNTER : 0) ."
 				  AND EXISTS (
 						SELECT 1
@@ -1220,14 +1221,15 @@ class ModelTrackingTrackingsa extends Model {
 					concat(c1.firstname,' ',c1.lastname) as customer_from,
 					concat(c2.firstname,' ',c2.lastname) as customer_to,
 					tmet.*,tmet.name as metaforeas_name,
-					tm_new.mega_voucher as next_stage_voucher,
-					tm_new.track_id_group as next_stage_group_id
+					COALESCE(tm_new_shb.mega_voucher, tm_new_hb.mega_voucher) as next_stage_voucher,
+					COALESCE(tm_new_shb.track_id_group, tm_new_hb.track_id_group) as next_stage_group_id
 				FROM oc_track_details td
 					LEFT JOIN oc_track_master tm ON tm.track_id_group = td.track_id_group
 					LEFT JOIN oc_track_param_metaforeas tmet ON tmet.metaforeas_id = tm.metaforeas_id
 					LEFT JOIN oc_customer c1 ON c1.customer_id=tm.customer_id_from
 					LEFT JOIN oc_customer c2 ON c2.customer_id=td.customer_id_to
-					LEFT JOIN oc_track_master tm_new ON (tm_new.mega_voucher = CONCAT('HB-', td.track_id_group) OR tm_new.mega_voucher = CONCAT('SUPERHB-', td.track_id_group))
+					LEFT JOIN oc_track_master tm_new_hb ON tm_new_hb.mega_voucher = CONCAT('HB-', td.track_id_group)
+					LEFT JOIN oc_track_master tm_new_shb ON tm_new_shb.mega_voucher = CONCAT('SUPERHB-', td.track_id_group)
 				WHERE 1=1 AND tm.track_id_group >=". (defined('COUNTER') ? COUNTER : 0) ."
 				  AND EXISTS (
 						SELECT 1
