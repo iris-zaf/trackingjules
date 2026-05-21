@@ -1141,6 +1141,154 @@ class ModelTrackingTrackingsa extends Model {
 		$query = $this->db->query($sql);
 		return $query->rows;
 	}
+
+	public function getTrackingHubHistoryChartData($data = array()) {
+		$sql = "SELECT
+					td.track_status_id,
+					tds.track_status_name,
+					COUNT(*) AS total,
+					IF(tm_new.mega_voucher LIKE 'SUPERHB-%', 'SUPERHB', IF(tm_new.mega_voucher LIKE 'HB-%', 'HB', 'NONE')) as mega_type
+				FROM oc_track_details td
+				LEFT JOIN oc_track_master tm ON tm.track_id_group = td.track_id_group
+				LEFT JOIN oc_track_param_details_status tds ON tds.track_status_id = td.track_status_id
+				LEFT JOIN oc_track_master tm_new ON (tm_new.mega_voucher = CONCAT('HB-', td.track_id_group) OR tm_new.mega_voucher = CONCAT('SUPERHB-', td.track_id_group))
+				WHERE 1=1 AND tm.track_id_group >=". (defined('COUNTER') ? COUNTER : 0) ."
+				  AND EXISTS (
+						SELECT 1
+						FROM oc_track_details_trans tdt
+						WHERE tdt.track_id = td.track_id
+						  AND tdt.track_status_id IN (40)
+				  )";
+
+		if (!empty($data['filter_track_id'])) {
+			$sql .= " AND ( td.track_id = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							td.barcode_scan = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							td.topshop_doctrn_id = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							CAST(td.aberon_wms_id AS CHAR) = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							td.voucher_courier LIKE '" . $this->db->escape($data['filter_track_id']) . "%' OR
+							td.voucher_zakcret = '" . $this->db->escape($data['filter_track_id']) . "')";
+		}
+
+		if (!empty($data['filter_track_group_id'])) {
+			$sql .= " AND td.track_id_group = '" . (int)$data['filter_track_group_id'] . "'";
+		}
+
+		if (!empty($data['filter_customer_id_from'])) {
+			$sql .= " AND tm.customer_id_from = '" . (int)$data['filter_customer_id_from'] . "'";
+		}
+
+		if (!empty($data['filter_customer_id_to'])) {
+			$sql .= " AND td.customer_id_to = '" . (int)$data['filter_customer_id_to'] . "'";
+		}
+
+		if (!empty($data['filter_metaforeas_id'])) {
+			$sql .= " AND tm.metaforeas_id = '" . (int)$data['filter_metaforeas_id'] . "'";
+		}
+
+		if (!empty($data['filter_track_group_status_id'])) {
+			if (is_array($data['filter_track_group_status_id'])) {
+				$implode = array();
+				foreach ($data['filter_track_group_status_id'] as $id) {
+					$implode[] = "tm.track_group_status_id = '" . (int)$id . "'";
+				}
+				$sql .= " AND (" . implode(" OR ", $implode) . ")";
+			} else {
+				$sql .= " AND tm.track_group_status_id = '" . (int)$data['filter_track_group_status_id'] . "'";
+			}
+		}
+
+		if (!empty($data['filter_date_added_from'])) {
+			$sql .= " AND td.date_added >= '" . $this->db->escape($data['filter_date_added_from']) . " 00:00:00'";
+		}
+
+		if (!empty($data['filter_date_added_to'])) {
+			$sql .= " AND td.date_added <= '" . $this->db->escape($data['filter_date_added_to']) . " 23:59:59'";
+		}
+
+		if (!empty($data['filter_date_modified'])) {
+			$sql .= " AND tm.date_modified >= '" . $this->db->escape($data['filter_date_modified']) . " 00:00:00'";
+		}
+
+		$sql .= " GROUP BY mega_type, td.track_status_id, tds.track_status_name ORDER BY total DESC";
+
+		$query = $this->db->query($sql);
+		return $query->rows;
+	}
+
+	public function trackingHubHistory($data = array()) {
+		$sql = "SELECT td.*,
+					concat(c1.firstname,' ',c1.lastname) as customer_from,
+					concat(c2.firstname,' ',c2.lastname) as customer_to,
+					tmet.*,tmet.name as metaforeas_name,
+					tm_new.mega_voucher as next_stage_voucher,
+					tm_new.track_id_group as next_stage_group_id
+				FROM oc_track_details td
+					LEFT JOIN oc_track_master tm ON tm.track_id_group = td.track_id_group
+					LEFT JOIN oc_track_param_metaforeas tmet ON tmet.metaforeas_id = tm.metaforeas_id
+					LEFT JOIN oc_customer c1 ON c1.customer_id=tm.customer_id_from
+					LEFT JOIN oc_customer c2 ON c2.customer_id=td.customer_id_to
+					LEFT JOIN oc_track_master tm_new ON (tm_new.mega_voucher = CONCAT('HB-', td.track_id_group) OR tm_new.mega_voucher = CONCAT('SUPERHB-', td.track_id_group))
+				WHERE 1=1 AND tm.track_id_group >=". (defined('COUNTER') ? COUNTER : 0) ."
+				  AND EXISTS (
+						SELECT 1
+						FROM oc_track_details_trans tdt
+						WHERE tdt.track_id = td.track_id
+						  AND tdt.track_status_id IN (40)
+				  )";
+
+		if (!empty($data['filter_track_id'])) {
+			$sql .= " AND ( td.track_id = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							td.barcode_scan = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							td.topshop_doctrn_id = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							CAST(td.aberon_wms_id AS CHAR) = '" . $this->db->escape($data['filter_track_id']) . "' OR
+							td.voucher_courier LIKE '" . $this->db->escape($data['filter_track_id']) . "%' OR
+							td.voucher_zakcret = '" . $this->db->escape($data['filter_track_id']) . "')";
+		}
+
+		if (!empty($data['filter_track_group_id'])) {
+			$sql .= " AND td.track_id_group = '" . (int)$data['filter_track_group_id'] . "'";
+		}
+
+		if (!empty($data['filter_customer_id_from'])) {
+			$sql .= " AND tm.customer_id_from = '" . (int)$data['filter_customer_id_from'] . "'";
+		}
+		if (!empty($data['filter_customer_id_to'])) {
+			$sql .= " AND td.customer_id_to = '" . (int)$data['filter_customer_id_to'] . "'";
+		}
+		if (!empty($data['filter_metaforeas_id'])) {
+			$sql .= " AND tm.metaforeas_id = '" . (int)$data['filter_metaforeas_id'] . "'";
+		}
+
+		if (!empty($data['filter_track_group_status_id'])) {
+			if (is_array($data['filter_track_group_status_id'])) {
+				$implode = array();
+				foreach ($data['filter_track_group_status_id'] as $id) {
+					$implode[] = "tm.track_group_status_id = '" . (int)$id . "'";
+				}
+				$sql .= " AND (" . implode(" OR ", $implode) . ")";
+			} else {
+				$sql .= " AND tm.track_group_status_id = '" . (int)$data['filter_track_group_status_id'] . "'";
+			}
+		}
+
+		if (!empty($data['filter_date_added_from'])) {
+			$sql .= " AND td.date_added >= '" . $this->db->escape($data['filter_date_added_from']) . " 00:00:00'";
+		}
+		if (!empty($data['filter_date_added_to'])) {
+			$sql .= " AND td.date_added <= '" . $this->db->escape($data['filter_date_added_to']) . " 23:59:59'";
+		}
+
+		$sql .= " GROUP BY td.track_id ORDER BY td.track_id DESC";
+
+		if (isset($data['start']) || isset($data['limit'])) {
+			if ($data['start'] < 0) $data['start'] = 0;
+			if ($data['limit'] < 1) $data['limit'] = 20;
+			$sql .= " LIMIT " . (int)$data['start'] . "," . (int)$data['limit'];
+		}
+
+		$query = $this->db->query($sql);
+		return $query->rows;
+	}
 	
 	public function checkDoubles() {
 	$sql = "

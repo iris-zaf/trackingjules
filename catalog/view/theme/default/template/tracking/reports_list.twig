@@ -238,7 +238,7 @@
 					<div class="col-md-4 col-sm-12 mt-3 mt-md-0">
 						{% set colors = ['#28a745', '#17a2b8', '#ffc107', '#fd7e14', '#6f42c1', '#20c997'] %}
 						<ul class="list-group">
-							{% for it in chart_data_hub %}
+							{% for it in chart_data_gl %}
 								<li class="list-group-item d-flex justify-content-between align-items-center">
 									<span>
 										<span style="display:inline-block;width:12px;height:12px;
@@ -255,6 +255,39 @@
 				</div>
 			</div>
 		</div>	
+	</div>
+	<div class="row">
+		<div class="card col-md-6 col-sm-12">
+			<div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+				<h6 class="m-0 font-weight-bold text-primary">Ιστορικό Αποστολών HUB (Επόμενα Στάδια)<span class="badge bg-primary ms-2">{{ total_hub_history }}</span></h6>
+				<a href="{{ exporthubhistory }}" data-toggle="tooltip"  id="btn-export-hub-history" title="Export Trackings Hub History" class="btn btn-success"><i class="fa fa-file-excel-o"></i> Export the result</a>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-8 col-sm-12">
+						<div class="chart-area" style="height:320px;">
+							<canvas id="myAreaChartHubHistory"></canvas>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-12 mt-3 mt-md-0">
+						{% set colors = ['#007bff', '#6610f2', '#6f42c1', '#e83e8c', '#dc3545', '#fd7e14', '#ffc107', '#28a745', '#20c997', '#17a2b8'] %}
+						<ul class="list-group">
+							{% for it in chart_data_hub_history %}
+								<li class="list-group-item d-flex justify-content-between align-items-center">
+									<span>
+										<span style="display:inline-block;width:12px;height:12px;
+													 margin-right:6px;border-radius:2px;
+													 background:{{ colors[loop.index0 % colors|length] }};"></span>
+										{{ it.label }}
+									</span>
+									<span class="badge bg-secondary rounded-pill">{{ it.value }}</span>
+								</li>
+							{% endfor %}
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
 </div>
 <script type="text/javascript">
@@ -449,6 +482,31 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 data: [
                     {% for it in chart_data_hub %}{{ it.value }}{% if not loop.last %}, {% endif %}{% endfor %}
+                ],
+                backgroundColor: colors,
+                hoverBackgroundColor: colorsHover,
+                hoverBorderColor: 'rgba(234, 236, 244, 1)'
+            }]
+        },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+});
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    const colors = ['#007bff', '#6610f2', '#6f42c1', '#e83e8c', '#dc3545', '#fd7e14', '#ffc107', '#28a745', '#20c997', '#17a2b8'];
+    const colorsHover = ['#0069d9', '#5208cf', '#5a32a3', '#d63384', '#c82333', '#e36209', '#e0a800', '#218838', '#1ba37e', '#138496'];
+
+    var ctx = document.getElementById('myAreaChartHubHistory').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                {% for it in chart_data_hub_history %}"{{ it.label|e('js') }}"{% if not loop.last %}, {% endif %}{% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for it in chart_data_hub_history %}{{ it.value }}{% if not loop.last %}, {% endif %}{% endfor %}
                 ],
                 backgroundColor: colors,
                 hoverBackgroundColor: colorsHover,

@@ -388,6 +388,23 @@ class ControllerTrackingReports extends Controller {
 		}
 	
 		$data['total_gl'] = array_sum(array_column($data['chart_data_gl'], 'value'));
+
+		//for chart hub history
+		$hub_history_chart_raw = $this->model_tracking_trackingsa->getTrackingHubHistoryChartData($filter_data_chart);
+		$data['chart_data_hub_history'] = array();
+		foreach ($hub_history_chart_raw as $row) {
+			$label = $row['track_status_name'];
+			if ($row['mega_type'] != 'NONE') {
+				$label .= ' (' . $row['mega_type'] . ')';
+			}
+			$data['chart_data_hub_history'][] = array(
+				'label' => $label,
+				'value' => $row['total'],
+				'track_status_id' => $row['track_status_id'],
+				'mega_type' => $row['mega_type']
+			);
+		}
+		$data['total_hub_history'] = array_sum(array_column($data['chart_data_hub_history'], 'value'));
 	
 		$data['totalpending'] = $this->model_tracking_trackingsa->getTotalPendingDetail();
 		$data['totalpendingcc'] = $this->model_tracking_trackingsa->getTotalPendingDetailCC();
@@ -399,6 +416,7 @@ class ControllerTrackingReports extends Controller {
 		$data['export'] = $this->url->link('tracking/reports/exportExcelDetails', $url, true);
 		$data['exporthub'] = $this->url->link('tracking/reports/exportExcelHub', $url, true);
 		$data['exportgl'] = $this->url->link('tracking/reports/exportExcelGL', $url, true);
+		$data['exporthubhistory'] = $this->url->link('tracking/reports/exportExcelHubHistory', $url, true);
 		if (isset($this->session->data['error_warning'])) {
 			$data['error_warning'] = $this->session->data['error_warning'];
 
@@ -1210,6 +1228,151 @@ class ControllerTrackingReports extends Controller {
 		$objWriter->save('php://output');
 		exit;
 	}
+	public function exportExcelHubHistory() {
+
+		require_once(DIR_SYSTEM . 'library/excel/PHPExcel.php');
+		set_time_limit( 0 );
+
+		$this->load->language('tracking/trackingsa');
+		$this->load->model('tracking/trackingsa');
+
+		if (isset($this->request->get['filter_track_id'])) {
+			$filter_track_id = $this->request->get['filter_track_id'];
+		} else {
+			$filter_track_id = '';
+		}
+
+		if (isset($this->request->get['filter_track_group_id'])) {
+			$filter_track_group_id = $this->request->get['filter_track_group_id'];
+		} else {
+			$filter_track_group_id = '';
+		}
+
+		if (isset($this->request->get['filter_customer_id_to'])) {
+			$filter_customer_id_to = $this->request->get['filter_customer_id_to'];
+		} else {
+			$filter_customer_id_to = '';
+		}
+
+		if (isset($this->request->get['filter_customer_id_from'])) {
+			$filter_customer_id_from = $this->request->get['filter_customer_id_from'];
+		} else {
+			$filter_customer_id_from = '';
+		}
+
+		if (isset($this->request->get['filter_metaforeas_id'])) {
+			$filter_metaforeas_id = $this->request->get['filter_metaforeas_id'];
+		} else {
+			$filter_metaforeas_id = '';
+		}
+
+		if (isset($this->request->get['filter_track_status_id_final'])) {
+			$filter_track_status_id_final = $this->request->get['filter_track_status_id_final'];
+		} else {
+			$filter_track_status_id_final = '';
+		}
+
+		if (isset($this->request->get['filter_track_status_id']) && $this->request->get['filter_track_status_id'] != '') {
+			$filter_track_status_id = explode(',', $this->request->get['filter_track_status_id']);
+		} else {
+			$filter_track_status_id = '';
+		}
+
+		if (isset($this->request->get['filter_track_group_status_id']) && $this->request->get['filter_track_group_status_id'] != '') {
+			$filter_track_group_status_id = explode(',', $this->request->get['filter_track_group_status_id']);
+		} else {
+			$filter_track_group_status_id = '';
+		}
+
+		if (isset($this->request->get['filter_date_added_from'])) {
+			$filter_date_added_from = $this->request->get['filter_date_added_from'];
+		} else {
+			$filter_date_added_from = '';
+		}
+
+		if (isset($this->request->get['filter_date_added_to'])) {
+			$filter_date_added_to = $this->request->get['filter_date_added_to'];
+		} else {
+			$filter_date_added_to = '';
+		}
+
+		if (isset($this->request->get['filter_date_modified'])) {
+			$filter_date_modified = $this->request->get['filter_date_modified'];
+		} else {
+			$filter_date_modified = '';
+		}
+
+		$filter_data = array(
+			'filter_track_id'               => $filter_track_id,
+			'filter_track_group_id'         => $filter_track_group_id,
+			'filter_customer_id_to'         => $filter_customer_id_to,
+			'filter_customer_id_from'       => $filter_customer_id_from,
+			'filter_metaforeas_id'          => $filter_metaforeas_id,
+			'filter_track_group_status_id'  => $filter_track_group_status_id,
+			'filter_date_added_from'        => $filter_date_added_from,
+			'filter_date_added_to'          => $filter_date_added_to,
+			'filter_date_modified'          => $filter_date_modified
+		);
+
+		$results = $this->model_tracking_trackingsa->trackingHubHistory($filter_data);
+
+		$filename = 'TrackingReportHubHistory-' . date('Ymd-His') . '.xlsx';
+		$objPHPExcel = new PHPExcel();
+		$objPHPExcel->getProperties()->setCreator(DOMAIN_NAME);
+		$objPHPExcel->getProperties()->setTitle('Tracking Report Hub History' . date('Y-m-d H:i:s'));
+		$objPHPExcel->getProperties()->setSubject('Tracking Report Hub History');
+		$objPHPExcel->getProperties()->setDescription('Tracking report export');
+		$objPHPExcel->setActiveSheetIndex(0);
+		$objPHPExcel->getActiveSheet()->setTitle('Trackings');
+		$finalData = array();
+
+		$finalData[] = array(
+			'track_id',
+			'track_id_group',
+			'customer_from',
+			'customer_to',
+			'metaforeas_name',
+			'barcode_scan',
+			'topshop_doctrn_id',
+			'voucher_courier',
+			'voucher_zakcret',
+			'next_stage_voucher',
+			'next_stage_group_id',
+			'date_added'
+		);
+
+		foreach ($results as $result) {
+			$finalData[] = array(
+				'track_id'                => isset($result['track_id']) ? $result['track_id'] : '',
+				'track_id_group'          => isset($result['track_id_group']) ? $result['track_id_group'] : '',
+				'customer_from'           => isset($result['customer_from']) ? $result['customer_from'] : '',
+				'customer_to'             => isset($result['customer_to']) ? $result['customer_to'] : '',
+				'metaforeas_name'         => isset($result['metaforeas_name']) ? $result['metaforeas_name'] : '',
+				'barcode_scan'            => isset($result['barcode_scan']) ? $result['barcode_scan'] : '',
+				'topshop_doctrn_id'       => isset($result['topshop_doctrn_id']) ? $result['topshop_doctrn_id'] : '',
+				'voucher_courier'         => isset($result['voucher_courier']) ? $result['voucher_courier'] : '',
+				'voucher_zakcret'         => isset($result['voucher_zakcret']) ? $result['voucher_zakcret'] : '',
+				'next_stage_voucher'      => isset($result['next_stage_voucher']) ? $result['next_stage_voucher'] : '',
+				'next_stage_group_id'     => isset($result['next_stage_group_id']) ? $result['next_stage_group_id'] : '',
+				'date_added'              => isset($result['date_added']) ? $result['date_added'] : ''
+			);
+		}
+
+		$objPHPExcel->getActiveSheet()->fromArray($finalData, null, 'A1');
+		while (ob_get_level()) {
+			ob_end_clean();
+		}
+		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+		header('Content-Disposition: attachment; filename="' . $filename . '"');
+		header('Content-Transfer-Encoding: binary');
+		header('Cache-Control: max-age=0');
+		header('Pragma: public');
+		header('Expires: 0');
+		$objWriter = new PHPExcel_Writer_Excel2007($objPHPExcel);
+		$objWriter->save('php://output');
+		exit;
+	}
+
 	public function exportExcelHub() {
 	
 		require_once(DIR_SYSTEM . 'library/excel/PHPExcel.php');
