@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metaforikes – Interactive Forms Demo</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#ffffff;--txt:#222;--muted:#666;--primary:#0d6efd;--success:#2e7d32;--warn:#ff9800;--error:#c62828;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial; background:var(--bg); color:var(--txt);}
+  header{position:sticky;top:0;background:linear-gradient(90deg,#0d6efd,#00bcd4);color:#fff;padding:14px 20px;z-index:10}
+  h1{font-size:20px;margin:0}
+  .container{max-width:1100px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:320px 1fr;}
+  nav{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.06);height:fit-content;position:sticky;top:72px}
+  nav h3{margin:0 0 12px 0;font-size:16px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--primary);border:none;color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;transition:.2s;box-shadow:0 6px 16px rgba(13,110,253,.25)}
+  .btn:hover{filter:brightness(.95);transform:translateY(-1px)}
+  .btn.outline{background:transparent;color:var(--primary);border:2px solid var(--primary);box-shadow:none}
+  .btn.warn{background:var(--warn)}
+  .btn.success{background:var(--success)}
+  .btn.error{background:var(--error)}
+  .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+  .row{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;margin:10px 0}
+  label{font-weight:600}
+  input[type=text], select, textarea{width:100%;padding:10px;border:1px solid #d9dbe1;border-radius:10px;background:#fff}
+  textarea{min-height:80px;resize:vertical}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .pill{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff}
+  .pill.success{background:var(--success)} .pill.warn{background:var(--warn)} .pill.error{background:var(--error)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .muted{color:var(--muted)}
+  /* toast */
+  #toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+  .toast{background:#111;color:#fff;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:.98}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9998;padding:20px}
+  .modal .panel{background:#fff;border-radius:14px;max-width:720px;width:100%;padding:18px}
+  .modal .panel header{position:unset;background:#fff;color:#111;padding:0 0 8px;border-bottom:1px solid #eee;background-image:none}
+  .panel .footer{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+  .kbd{font-family:ui-monospace,Consolas,monospace;background:#eef2ff;border:1px solid #c7d2fe;padding:2px 6px;border-radius:6px}
+  .history{font-size:13px;border-top:1px dashed #e0e0e0;margin-top:10px;padding-top:10px;max-height:140px;overflow:auto}
+  .link{color:var(--primary);text-decoration:underline;cursor:pointer}
+  .note{font-size:12px;color:#777}
+  .stack{display:flex;flex-direction:column;gap:6px}
+  @media (max-width:900px){.container{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.actions{justify-content:center}}
+</style>
+</head>
+<body>
+<header><h1>Metaforikes · Demo Forms</h1></header>
+
+<div class="container">
+  <nav class="card">
+    <h3>Πλοήγηση</h3>
+    <div class="stack">
+      <button class="btn" onclick="showTab('dispatch')">Φόρμα Εξόδου</button>
+      <button class="btn outline" onclick="showTab('receiving')">Φόρμα Παραλαβής</button>
+      <button class="btn outline" onclick="openModal('help')">Οδηγός Παρουσίασης</button>
+    </div>
+    <hr style="margin:14px 0;border:none;border-top:1px solid #eee">
+    <div class="stack">
+      <div><span class="pill success">✅ Success</span></div>
+      <div><span class="pill warn">⚠️ Warning</span></div>
+      <div><span class="pill error">❌ Error</span></div>
+    </div>
+  </nav>
+
+  <main class="grid">
+    <!-- Dispatch Form -->
+    <section id="dispatch" class="card">
+      <h2>📦 Φόρμα Εξόδου (Creation/Dispatch)</h2>
+      <div class="row"><label>Κατάστημα</label><input id="store" type="text" value="Κατάστημα Πειραιά" readonly></div>
+      <div class="row"><label>Αποστολή σε</label>
+        <select id="dest"><option value="">— επίλεξε —</option><option>Θεσσαλονίκη</option><option>Πάτρα</option><option>Κρήτη</option></select>
+      </div>
+      <div class="row"><label>Barcode scan</label><input id="scan" type="text" placeholder="Σάρωσε ή γράψε π.χ. TRK-001245"></div>
+      <div class="row"><label>Μεταφορικής Σημείωση</label><textarea id="notes" placeholder="π.χ. εύθραυστο, παράδοση σε τρίτον"></textarea></div>
+      <div class="row"><label>Υπογραφή</label><input id="sign" type="text" placeholder="Ονοματεπώνυμο"></div>
+      <div class="actions">
+        <button class="btn success" onclick="dispatchSave()">Save</button>
+        <button class="btn" onclick="issueVoucher()">Έκδοση Voucher</button>
+        <button class="btn warn" onclick="generatePDF()">Print Status</button>
+      </div>
+      <p class="note">Tip: Δοκίμασε tracking <span class="kbd">TRK-ALREADY</span> για προειδοποίηση ή <span class="kbd">TRK-ERROR</span> για σφάλμα.</p>
+      <div class="history" id="hist-dispatch"><strong>Ιστορικό:</strong></div>
+    </section>
+
+    <!-- Receiving Form -->
+    <section id="receiving" class="card" style="display:none">
+      <h2>📥 Φόρμα Παραλαβής (Receiving)</h2>
+      <div class="row"><label>Scan tracking-id</label><input id="r-scan" type="text" placeholder="π.χ. TRK-002738"></div>
+      <div class="row"><label>Αναζήτηση</label><button class="btn" onclick="searchTracking()">Αναζήτηση / Validate</button></div>
+      <div class="row"><label>Κατάσταση</label>
+        <select id="r-status"><option value=\"\">— επίλεξε —</option><option value=\"receive\">Παραλαβή</option><option value=\"complete\">Ολοκλήρωση</option></select>
+      </div>
+      <div class="row"><label>Υπογραφή</label><input id="r-sign" type="text" placeholder="Παραλήπτης"></div>
+      <div class="actions">
+        <button class="btn success" onclick="confirmReceive()">Confirm</button>
+        <button class="btn error" onclick="showError('Δεν το βρήκα', 'Το tracking δεν βρέθηκε. Σάρωση ξανά.')">Δεν το βρήκα</button>
+        <button class="btn warn" onclick="showWarn('Ήδη παραδόθηκε', 'Το δέμα έχει ήδη παραδοθεί.')">Ήδη παραδόθηκε</button>
+      </div>
+      <p class="note">Tip: Δοκίμασε <span class="kbd">TRK-NOTFOUND</span> για σφάλμα ή <span class="kbd">TRK-ALREADY</span> για προειδοποίηση.</p>
+      <div class="history" id="hist-receive"><strong>Ιστορικό:</strong></div>
+    </section>
+  </main>
+</div>
+
+<!-- Toasts -->
+<div id="toast"></div>
+
+<!-- Modals -->
+<div id="modal-help" class="modal" onclick="closeModal(event,'help')">
+  <div class="panel" onclick="event.stopPropagation()">
+    <header><h3>Οδηγός Παρουσίασης</h3></header>
+    <ol>
+      <li><strong>Φόρμα Εξόδου</strong>: συμπλήρωσε προορισμό & scan. Πάτα <em>Save</em> ή <em>Έκδοση Voucher</em> για επιτυχία, <em>Print Status</em> για PDF.</li>
+      <li>Χρησιμοποίησε ειδικά IDs: <span class="kbd">TRK-ALREADY</span> (warning), <span class="kbd">TRK-ERROR</span> (error).</li>
+      <li><strong>Φόρμα Παραλαβής</strong>: κάνε αναζήτηση και μετά <em>Confirm</em>. Δείξε «Δεν το βρήκα» ή «Ήδη παραδόθηκε».</li>
+      <li>Πίεσε <span class="link" onclick="printReceipt()">Εκτύπωση PDF</span> για να εμφανιστεί εκτυπώσιμο δελτίο.</li>
+    </ol>
+    <div class="panel footer">
+      <button class="btn outline" onclick="closeModal(null,'help')">Κλείσιμο</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-pdf" class="modal" onclick="closeModal(event,'pdf')">
+  <div class="panel" onclick="event.stopPropagation()">
+    <header><h3>Voucher.pdf (preview)</h3></header>
+    <div id="pdf-body">
+      <p><strong>Customer:</strong> Demo</p>
+      <p><strong>Tracking:</strong> <span id="pdf-track">TRK-XXXXXX</span></p>
+      <p><strong>Status:</strong> <span id="pdf-status">Issued</span></p>
+      <p class="muted">Αυτό είναι demo παραστατικό για παρουσίαση.</p>
+    </div>
+    <div class="panel footer">
+      <button class="btn" onclick="window.print()">Εκτύπωση</button>
+      <button class="btn outline" onclick="closeModal(null,'pdf')">Κλείσιμο</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Simple in-memory demo DB
+const db = {
+  'TRK-001245': {status:'registered'},
+  'TRK-002738': {status:'sent'},
+  'TRK-004512': {status:'received'},
+  'TRK-ALREADY': {status:'delivered'},
+  'TRK-ERROR': {status:'invalid'},
+};
+
+function showTab(id){
+  document.getElementById('dispatch').style.display = (id==='dispatch')?'block':'none';
+  document.getElementById('receiving').style.display = (id==='receiving')?'block':'none';
+  // Toggle active button styles in nav
+}
+
+function toast(msg, type='info', ms=2400){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  if(type==='success') el.style.background = 'var(--success)';
+  if(type==='warn') el.style.background = 'var(--warn)';
+  if(type==='error') el.style.background = 'var(--error)';
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>{ el.remove(); }, ms);
+}
+
+function log(where, text){
+  const box = document.getElementById(where);
+  const p = document.createElement('div');
+  const now = new Date().toLocaleTimeString();
+  p.textContent = `[${now}] ${text}`;
+  box.appendChild(p);
+  box.scrollTop = box.scrollHeight;
+}
+
+function openModal(which){
+  document.getElementById(`modal-${which}`).style.display='flex';
+}
+function closeModal(e,which){
+  const el = document.getElementById(`modal-${which}`);
+  if(!el) return;
+  el.style.display='none';
+}
+
+// --- Dispatch handlers ---
+function dispatchSave(){
+  const track = document.getElementById('scan').value.trim();
+  const dest = document.getElementById('dest').value;
+  if(!track){ toast('❌ Δώσε tracking!', 'error'); return; }
+  if(track==='TRK-ERROR'){ showError('Σφάλμα Καταχώρησης','Λάθος μορφή ή κλειδωμένο status.'); log('hist-dispatch','Σφάλμα καταχώρησης.'); return; }
+  if(!dest){ toast('⚠️ Επίλεξε προορισμό.', 'warn'); return; }
+  db[track] = db[track] || {status:'registered'};
+  toast('✅ Αποθήκευση επιτυχής', 'success');
+  log('hist-dispatch', `Save: ${track} → status=registered, dest=${dest}`);
+}
+
+function issueVoucher(){
+  const track = document.getElementById('scan').value.trim();
+  if(!track){ toast('❌ Δώσε tracking πριν την έκδοση.', 'error'); return; }
+  if(track==='TRK-ALREADY'){ showWarn('Ήδη εκδόθηκε','Το voucher υπάρχει ήδη.'); log('hist-dispatch','Προειδοποίηση: ήδη εκδόθηκε.'); return; }
+  db[track] = {status:'voucher'};
+  toast('✅ Έκδοση voucher', 'success');
+  log('hist-dispatch', `Voucher issued for ${track}`);
+}
+
+function generatePDF(){
+  const track = document.getElementById('scan').value.trim() || 'TRK-XXXXXX';
+  document.getElementById('pdf-track').textContent = track;
+  document.getElementById('pdf-status').textContent = db[track]?.status || 'N/A';
+  openModal('pdf');
+  log('hist-dispatch', `PDF generated for ${track}`);
+}
+function printReceipt(){ openModal('pdf'); }
+
+// --- Receiving handlers ---
+function searchTracking(){
+  const t = document.getElementById('r-scan').value.trim();
+  if(!t){ toast('❌ Δώσε tracking για αναζήτηση.', 'error'); return; }
+  if(t==='TRK-NOTFOUND'){ showError('Δεν το βρήκα','Το tracking δεν βρέθηκε.'); log('hist-receive','Αναζήτηση: δεν βρέθηκε.'); return; }
+  if(t==='TRK-ALREADY'){ showWarn('Ήδη παραδόθηκε','Το δέμα έχει ήδη παραδοθεί.'); log('hist-receive','Προειδοποίηση: ήδη παραδόθηκε.'); return; }
+  const found = db[t];
+  if(found){ toast('✅ Βρέθηκε', 'success'); log('hist-receive',`Βρέθηκε: ${t} status=${found.status}`); }
+  else { showWarn('Νέα καταχώρηση','Δεν υπάρχει. Θα δημιουργηθεί προσωρινά.'); db[t]={status:'sent'}; }
+}
+
+function confirmReceive(){
+  const t = document.getElementById('r-scan').value.trim();
+  const s = document.getElementById('r-status').value;
+  if(!t){ toast('❌ Δώσε tracking.', 'error'); return; }
+  if(!s){ toast('⚠️ Επίλεξε κατάσταση.', 'warn'); return; }
+  if(db[t]?.status==='delivered'){ showWarn('Ήδη παραδόθηκε','Δεν γίνεται διπλή παραλαβή.'); return; }
+  if(s==='complete' && db[t]?.status!=='received'){ showWarn('Εκτός ροής','Δεν μπορείς να πας σε Ολοκλήρωση πριν την Παραλαβή.'); log('hist-receive','Out-of-sequence attempt.'); return; }
+  if(s==='receive'){ db[t]={status:'received'}; toast('✅ Παραλαβή επιτυχής', 'success'); log('hist-receive',`Παραλαβή ${t}`); }
+  if(s==='complete'){ db[t]={status:'delivered'}; toast('✅ Ολοκλήρωση', 'success'); log('hist-receive',`Ολοκλήρωση ${t}`); }
+}
+
+// Helpers for message styles
+function showError(title, body){ openToastModal(title, body, 'error'); }
+function showWarn(title, body){ openToastModal(title, body, 'warn'); }
+function openToastModal(title, body, type){
+  toast(`${title} — ${body}`, type);
+}
+
+showTab('dispatch');
+</script>
+</body>
+</html>

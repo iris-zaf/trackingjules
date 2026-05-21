@@ -1,0 +1,386 @@
+{% if _get.dev  %}
+	<!DOCTYPE html>
+	<!--[if IE]><![endif]-->
+	<!--[if IE 8 ]><html dir="{{ direction }}" lang="{{ lang }}" class="ie8"><![endif]-->
+	<!--[if IE 9 ]><html dir="{{ direction }}" lang="{{ lang }}" class="ie9"><![endif]-->
+	<!--[if (gt IE 9)|!(IE)]><!-->
+	<html dir="{{ direction }}" lang="{{ lang }}">
+	<!--<![endif]-->
+	<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>{{ title }}</title>
+	<base href="{{ base }}" />
+	{% if description %}
+	<meta name="description" content="{{ description }}" />
+	{% endif %}
+	{% if keywords %}
+	<meta name="keywords" content="{{ keywords }}" />
+	{% endif %}
+	<script src="catalog/view/javascript/jquery/jquery-2.1.1.min.js" type="text/javascript"></script>
+	<link href="catalog/view/javascript/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen" />
+	<script src="catalog/view/javascript/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+	<link href="catalog/view/javascript/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+	<link href="//fonts.googleapis.com/css?family=Open+Sans:400,400i,300,700" rel="stylesheet" type="text/css" />
+	<link href="catalog/view/theme/default/stylesheet/stylesheet.css" rel="stylesheet">
+	{% for style in styles %}
+	<link href="{{ style.href }}" type="text/css" rel="{{ style.rel }}" media="{{ style.media }}" />
+	{% endfor %}
+	{% for script in scripts %}
+	<script src="{{ script }}" type="text/javascript"></script>
+	{% endfor %}
+	<script src="catalog/view/javascript/common.js" type="text/javascript"></script>
+	{% for link in links %}
+	<link href="{{ link.href }}" rel="{{ link.rel }}" />
+	{% endfor %}
+	{% for analytic in analytics %}
+	{{ analytic }}
+	{% endfor %}
+	</head>
+	<body>
+	<nav id="top">
+	  <div class="container">
+		<a href="{{ emticket }}" style="margin-right: 10px;">{{ text_emticketadd }}   </a>
+		<a class="btn btn-info" href="{{ trackemticket }}">{{ text_trackemticketadd }} wcwfrdrwq</a>
+		<div id="top-links" class="nav pull-right">	
+		  <ul class="list-inline"> 
+			<li><a href="{{ contact }}"><i class="fa fa-phone"></i></a> <span class="hidden-xs hidden-sm hidden-md">{{ telephone }}</span></li>
+			<li class="dropdown"><a href="{{ account }}" title="{{ text_account }}" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-user"></i> <span class="hidden-xs hidden-sm hidden-md">{% if logged %}{{ customer_name }}{% else %}{{ text_account }}{% endif %}</span> <span class="caret"></span></a>
+			  <ul class="dropdown-menu dropdown-menu-right">
+				{% if logged %}
+				<li><a href="{{ account }}">{% if logged %}{{ customer_email }}{% else %}{{ text_email }}{% endif %}</a></li>
+				<li><a href="{{ order }}">{{ text_order }}</a></li>
+				<li><a href="{{ transaction }}">{{ text_transaction }}</a></li>
+				<li><a href="{{ emticket }}">{{ text_emticketadd }}</a></li>
+				<li><a href="{{ trackemticket }}">{{ text_trackemticketadd }}</a></li>
+				<li><a href="{{ logout }}">{{ text_logout }}</a></li>
+				{% else %}
+				<li><a href="{{ register }}">{{ text_register }}</a></li>
+				<li><a href="{{ login }}">{{ text_login }}</a></li>
+				{% endif %}
+			  </ul>
+			</li>
+			{#<li><a href="{{ wishlist }}" id="wishlist-total" title="{{ text_wishlist }}"><i class="fa fa-heart"></i> <span class="hidden-xs hidden-sm hidden-md">{{ text_wishlist }}</span></a></li>#}
+			<li><a href="{{ shopping_cart }}" title="{{ text_shopping_cart }}"><i class="fa fa-shopping-cart"></i> <span class="hidden-xs hidden-sm hidden-md">{{ text_shopping_cart }}</span></a></li>
+			<li><a href="{{ checkout }}" title="{{ text_checkout }}"><i class="fa fa-share"></i> <span class="hidden-xs hidden-sm hidden-md">{{ text_checkout }}</span></a></li>
+		  </ul>
+		</div>
+	  </div>
+	</nav>
+	<header>
+	  <div class="container">
+		<div class="row">
+		  <div class="col-sm-4">
+			<div id="logo">{% if logo %}<a href="{{ home }}"><img src="{{ logo }}" title="{{ name }}" alt="{{ name }}" class="img-responsive" /></a>{% else %}
+			  <h1><a href="{{ home }}">{{ name }}</a></h1>
+			  {% endif %}</div>
+		  </div>
+		  <div class="col-sm-5">{{ search }}</div>
+		  <div class="col-sm-3">{{ cart }}</div>
+		</div>
+	  </div>
+	</header>
+	{{ menu }}	
+{% else %}
+<!DOCTYPE html>
+	<!--[if IE]><![endif]-->
+	<!--[if IE 8 ]><html dir="{{ direction }}" lang="{{ lang }}" class="ie8"><![endif]-->
+	<!--[if IE 9 ]><html dir="{{ direction }}" lang="{{ lang }}" class="ie9"><![endif]-->
+	<!--[if (gt IE 9)|!(IE)]><!-->
+	<html dir="{{ direction }}" lang="{{ lang }}">
+	<!--<![endif]-->
+	<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>{{ title }}</title>
+	<base href="{{ base }}" />
+	{% if description %}
+	<meta name="description" content="{{ description }}" />
+	{% endif %}
+	{% if keywords %}
+	<meta name="keywords" content="{{ keywords }}" />
+	{% endif %}
+	<link href="catalog/view/javascript/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+	 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	{#<link href="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.min.css" type="text/css" rel="stylesheet">#}
+	<link href="./admin/view/stylesheet/chosen-bootstrap-5.css" type="text/css" rel="stylesheet">	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.jquery.min.js"></script>
+	<script src="./admin/view/javascript/jquery/datetimepicker/moment/moment.min.js"></script>
+	<script src="./admin/view/javascript/jquery/datetimepicker/moment/moment-with-locales.min.js"></script>
+	<script src="./admin/view/javascript/jquery/datetimepicker/bootstrap-datetimepicker.min.js"></script>
+	<script src="./admin/view/javascript/chart.js/Chart.bundle.min.js" type="text/javascript"></script>
+	<script src="./admin/view/javascript/chart.js/Chart.min.js" type="text/javascript"></script>
+	<link href="./admin/view/javascript/jquery/datetimepicker/bootstrap-datetimepicker.min.css" type="text/css" rel="stylesheet">
+	<link href="catalog/view/theme/default/stylesheet/tracking.css" rel="stylesheet">
+	{% for style in styles %}
+	<link href="{{ style.href }}" type="text/css" rel="{{ style.rel }}" media="{{ style.media }}" />
+	{% endfor %}
+	{% for script in scripts %}
+	<script src="{{ script }}" type="text/javascript"></script>
+	{% endfor %}
+	{% for link in links %}
+	<link href="{{ link.href }}" rel="{{ link.rel }}" />
+	{% endfor %}
+	</head>
+	<body  class="d-flex flex-column min-vh-100">
+		<nav class="navbar navbar-expand-lg navbar-light bg-body-tertiary sticky-top">
+		  <div class="container-fluid">
+			{% if logo %}
+			<a href="{{ home }}" class="navbar-brand d-lg-none">
+				<img src="{{ logo }}" alt="{{ name }}" title="{{ name }}" style="height:28px" class="img-fluid" />
+			  </a>
+			  <a href="{{ home }}" id="header-logo" class="navbar-brand d-none d-lg-block">
+				<img src="{{ logo }}" style="width:37%" alt="{{ name }}" title="{{ name }}" class="img-fluid" />
+			  </a>
+			{% else %}
+			  <a class="navbar-brand" href="{{ home }}"><span class="h5 mb-0 d-lg-none">{{ name }}</span></a>
+			  <a class="navbar-brand d-none d-lg-block" href="{{ home }}"><span class="h1 mb-0">{{ name }}</span></a>
+			{% endif %}
+			<!--mobile-->
+			<button class="navbar-toggler" type="button"
+					data-bs-toggle="collapse" data-bs-target="#mobilenav"
+					aria-controls="mobilenav" aria-expanded="false" aria-label="Toggle navigation">
+			  <span class="navbar-toggler-icon"></span>
+			</button>
+				<!-- apothikes -->
+				{#<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalxwroi">
+				  Χώροι Αποθήκης Αντιστοίχιση
+				</button>#}
+				
+				<a href="{{ barcode_info }}" alt="barcode info" class="btn btn-primary m-2" target="_blank">Αναζήτηση μιας αποστολής <i class="bi bi-search"></i></a>
+			</div>
+			{% if customer_group_id == 6 %}
+			<div><a href="{{ reports }}" class="btn btn-success">Reports<i class="bi bi-bar-chart-fill"></i></a></div>{% endif %}
+			{% if customer_group_id == 6 %}
+				<div class="collapse navbar-collapse" id="mobilenav">
+					<ul class="navbar-nav ms-auto align-items-center">
+						<li class="nav-item dropdown">
+						  <a href="#"
+							 class="nav-link dropdown-toggle"
+							 id="cliDropdown"
+							 title="cli"
+							 role="button"
+							 data-bs-toggle="dropdown"
+							 aria-expanded="false">
+							<i class="bi bi-truck"></i>
+							<span class="d-none d-md-inline">
+							 CLI Μεταφορικές
+							</span>
+						  </a>
+						  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="cliDropdown">
+							  <li><a href="{{ gl }}" class="dropdown-item" target="_blank">GL</a></li>
+							  <li><a href="{{ couriercenter }}" class="dropdown-item" target="_blank">CC</a></li>
+							  <li><a href="{{ geniki }}" class="dropdown-item" target="_blank">GT</a></li>
+							  <li><a href="{{ track_error }}" class="dropdown-item" target="_blank">Check Αποστολές</a></li>
+							   <li><a href="{{ track_empty_customer_to }}" class="dropdown-item" target="_blank">Διόρθωση κενό customer_id_to</a></li>
+						  </ul>
+						</li>
+					</ul>
+				</div>
+				{% endif %}
+			<div class="collapse navbar-collapse" id="mobilenav">
+				<ul class="navbar-nav ms-auto align-items-center"> 
+					<li class="nav-item dropdown">
+					  <a href="{{ account }}"
+						 class="nav-link dropdown-toggle"
+						 id="accountDropdown"
+						 title="{{ text_account }}"
+						 role="button"
+						 data-bs-toggle="dropdown"
+						 aria-expanded="false">
+						<i class="fa fa-user"></i>
+						<span class="d-none d-md-inline">
+						  {% if logged %}
+							{{ customer_name }}
+						  {% else %}
+							{{ text_account }}
+						  {% endif %}
+						</span>
+					  </a>
+					  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
+						{% if logged %}
+						  <li>
+							<a href="{{ account }}" class="dropdown-item">
+							  {% if logged %}
+								{{ customer_email }}
+							  {% else %}
+								{{ text_email }}
+							  {% endif %}
+							</a>
+						  </li>
+						  {% if customer_group_id == 6 %}
+							<li><a href="{{ admin_customer_list }}" class="dropdown-item">Σύνδεση με άλλο πελάτη</a></li>
+							<li><a href="{{ apostolestopshop }}" class="dropdown-item">Πίνακας Topshop Data</a></li>	
+							{% endif %}
+						  {% if customer_id in [38,1] %}
+						   <li><a href="{{ revertstatus }}" class="dropdown-item">Revert status</a></li>{% endif %}
+						   <li><a href="{{ tracklist }}" class="dropdown-item">Λίστα Αποστολών</a></li>
+						   <li><a href="{{ paralavi }}" class="dropdown-item">Παραλαβή</a></li>
+						  <li><a href="{{ logout }}" class="dropdown-item">{{ text_logout }}</a></li>
+						{% else %}
+						  <li><a href="{{ register }}" class="dropdown-item">{{ text_register }}</a></li>
+						  <li><a href="{{ login }}" class="dropdown-item">{{ text_login }}</a></li>
+						{% endif %}
+						
+					  </ul>
+					</li>
+				</ul>
+			</div>
+		  </div>
+		</nav>
+		{#<div class="modal fade" id="modalxwroi" tabindex="-1" aria-labelledby="apothikes" aria-hidden="true">
+				  <div class="modal-dialog">
+					<div class="modal-content">
+					  <div class="modal-header">
+						<h1 class="modal-title fs-5" id="apothikes">Χώροι</h1>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					  </div>
+					  <div class="modal-body">
+						<div class="table-responsive">
+						<table class="table table-bordered table-striped align-middle">
+						  <thead class="table-light">
+							<tr>
+							  <th>ID Χώρου</th>
+							  <th>Όνομα Χώρου</th>
+							  <th>ΑΠΟΘΗΚΗ</th>
+							</tr>
+						  </thead>
+						  <tbody>
+							<tr>
+							  <td>98</td>
+							  <td>Αποθήκη Παράταιρων</td>
+							  <td>ESHOP</td>
+							</tr>
+							<tr>
+							  <td>61</td>
+							  <td>Σπάτα_NS1</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>62</td>
+							  <td>Σπάτα_NS1</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>64</td>
+							  <td>Σπάτα_NS1</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>65</td>
+							  <td>Σπάτα_NS1</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>66</td>
+							  <td>ΣΠΑΤΑ_STNS1</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>67</td>
+							  <td>ΣΠΑΤΑ_SNKNS1</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>89</td>
+							  <td>ΔΕΙΓΜΑΤΑ</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>91</td>
+							  <td>ΣΠΑΤΑ TRANSIT</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>96</td>
+							  <td>ΔΙΟΡΘΩΣΕΙΣ ΟΒ</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>97</td>
+							  <td>ΣΠΑΤΑ ΑΠΩΛΕΙΕΣ</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>95</td>
+							  <td>Σπάτα Απώλειες Καταστημάτων</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>93</td>
+							  <td>Spata Team Wear</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>77</td>
+							  <td>Marketing</td>
+							  <td>ΑΠΟΘΗΚΗ Α</td>
+							</tr>
+							<tr>
+							  <td>3</td>
+							  <td>ΣΠΑΤΑ ΑΠΟΘΗΚΗ</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>51</td>
+							  <td>ΣΠΑΤΑ TRANSIT ΚΤΙΡΙΟ Β</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>52</td>
+							  <td>ΣΠΑΤΑ ΑΠΟΘΗΚΗ Β</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>54</td>
+							  <td>ΣΠΑΤΑ ΑΝΑΤΡΟΦΟΔΟΤΗΣΗ ΕΠΩΝΥΜΟ</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>78</td>
+							  <td>ΑΝΑΤΡΟΦΟΔΟΤΗΣΗ Γ</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>94</td>
+							  <td>PREVIOUS SEASON</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>53</td>
+							  <td>ΣΠΑΤΑ PRIVATE LABEL</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>57</td>
+							  <td>ΑΝΑΤΡΟΦΟΔΟΤΗΣΗ PS</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>90</td>
+							  <td>ΣΠΑΤΑ ΕΠΙΣΤΡΟΦΕΣ</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+							<tr>
+							  <td>4</td>
+							  <td>ΣΠΑΤΑ ΕΛΑΤΤΩΜΑΤΙΚΑ</td>
+							  <td>ΑΠΟΘΗΚΗ Γ</td>
+							</tr>
+						  </tbody>
+						</table>
+					  </div>
+					  </div>
+					  <div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					  </div>
+					</div>
+				  </div>
+				</div>#}		
+		<main id="main-content" >		
+	{{ menu }}
+{% endif %}

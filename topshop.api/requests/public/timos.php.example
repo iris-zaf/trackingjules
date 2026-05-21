@@ -1,0 +1,220 @@
+<?php
+#http://localhost/laravel_db_sqlserver_starter/public/timos.php
+require __DIR__ . '/../vendor/autoload.php';
+	ini_set('memory_limit', '-1');
+	ini_set('max_execution_time', '1800');
+use Illuminate\Database\Capsule\Manager as Capsule;
+
+$configs = require __DIR__ . '/../config/database.php';
+$dbType = 'sqlserver';
+
+$capsule = new Capsule;
+$capsule->addConnection($configs[$dbType], $dbType);
+$capsule->setAsGlobal();
+$capsule->bootEloquent();
+
+/*$sql = "
+    SELECT * 
+    FROM OPENQUERY(WMS, 
+      'SELECT DocumentNo, Undef4 FROM Inbounds WHERE DocumentNo = ''1142656''')
+";*/
+$sql = "-- Combined query with dynamic CostPeriod and DocDate parameters
+-- Option 1: Using variables (easy to modify)
+DECLARE @StartDate DATE = '20250101';
+DECLARE @EndDate DATE = CAST(CAST(GETDATE() AS DATE) AS DATETIME);
+-- Extract year and month from date range for CostPeriod matching
+DECLARE @CostYear INT = YEAR(@EndDate);
+DECLARE @CostPeriod INT = YEAR(@EndDate) * 100 + MONTH(@EndDate); -- Format: YYYYMM
+
+-- Debug: Check what values we're working with
+--SELECT @StartDate as StartDate, @EndDate as EndDate, @CostYear as CostYear, @CostPeriod as CostPeriod;
+
+SELECT TOP 100000
+    a.ID,
+    a.Code,
+    itc.colorcode,
+    a.description,
+	ROUND(CAST(ISNULL(a.STDCost_price, 0) AS DECIMAL(18,4)), 2) as timi_kostos,
+	ROUND(CAST(ISNULL(a.Whole_Price, 0) AS DECIMAL(18,4)), 2) as timi_xondrikis,
+	ROUND(CAST(ISNULL(a.Retail_Price, 0) AS DECIMAL(18,4)), 2) as arxiki_timi_lianikis,
+	ROUND(CAST(ISNULL(itc.discount_sale, ISNULL(a.discount_sale,0)) AS DECIMAL(18,4)), 2) as sales_discount_pososto,
+
+    ROUND(CAST(ISNULL(a.retail_price * (1 - ISNULL(itc.discount_sale, ISNULL(a.discount_sale,0)) / 100), 0)AS DECIMAL(18,4)), 2) as final_price,
+    
+    ISNULL(inv.balance, 0) as balance,
+	
+    ISNULL(inv.balance_in, 0) as balance_in,
+    ISNULL(inv.balance_out, 0) as balance_out,
+	
+    ROUND(CAST(ISNULL(inv.axia_poliseon, 0) AS DECIMAL(18,4)) , 2) as axia_poliseon,
+    ROUND(CAST(ISNULL(inv.axia_agoron, 0) AS DECIMAL(18,4)) , 2) as axia_agoron,
+    
+    -- Cost Summary data (latest row only) - with explicit CAST to ensure proper data types
+    cost.PrevQty as posotita_apografis,
+    ROUND(CAST(ISNULL(cost.PrevVal, 0) AS DECIMAL(18,4)), 2) as axia_apografis,
+    cost.RemainQty as ypoloipo_posotitas_simera,
+    ROUND(CAST(ISNULL(cost.RemainVal, 0) AS DECIMAL(18,4)), 2) as ypoloipo_axia_kostous_simera, 
+    cost.CostPeriodID as LatestPeriod,
+    cost.LyID as CostYear,
+	inv.min_date_bought,
+    DATEDIFF(DAY, inv.min_date_bought, GETDATE()) as days_from_min_date_bought,
+    inv.min_purchase_date,
+    DATEDIFF(DAY, inv.min_purchase_date, GETDATE()) as days_from_min_purchase_date,
+    inv.last_purchase_date,
+    DATEDIFF(DAY, inv.last_purchase_date, GETDATE()) as days_from_last_purchase_date,
+    inv.last_transaction_date,
+    DATEDIFF(DAY, inv.last_transaction_date, GETDATE()) as days_from_last_transaction_date
+
+FROM ITEM a 
+LEFT JOIN [ts_zakcret_ae].[dbo].[ItemColor] itc ON a.ID = itc.ItemId
+LEFT JOIN (
+    SELECT 
+        itemid,
+        SUM(priqty * (inqty - outqty) * docsign * inSheet) as balance, 
+        SUM(priqty * inqty * docsign * inSheet) as balance_in, 
+        SUM(priqty * outqty * docsign * inSheet) as balance_out, 
+        SUM(Net_Val * OUTVal * docsign * CASE WHEN trntype = 20 THEN inSheet ELSE 0 END) as axia_poliseon, 
+        SUM(Net_Val * INVal * docsign * inSheet) as axia_agoron ,
+        min(Docdate) AS min_date_bought,
+        -- Days from first ANY transaction (not just purchases)
+        
+        MIN(CASE WHEN inqty > 0 AND docsign > 0 THEN docdate ELSE NULL END) as min_purchase_date,
+
+        -- Days from last purchase
+        MAX(CASE WHEN inqty > 0 AND docsign > 0 THEN docdate ELSE NULL END) as last_purchase_date,
+
+        -- Days from last ANY transaction
+        MAX(docdate) as last_transaction_date
+    FROM (
+        SELECT   
+            CAST(priqty AS int) as priqty,
+            inqty,
+            outqty,
+            itr.docsign,
+            itr.iscanceled,
+            whlcodeid,
+            trntype,
+            itr.docdate,
+            itemid,
+            colorcode,
+            sizecodeid,
+            inSheet,
+            CASE WHEN WHLCodeID = 99 THEN ALLMASTER.Code ELSE NULL END as website,
+            INVal,
+            OUTVal,
+            Net_Val,
+            Vat_Val
+        FROM [ts_zakcret_ae].[dbo].[ITEMTRN] itr WITH (NOLOCK)
+        LEFT JOIN [ts_zakcret_ae].[dbo].[ALLMASTER] ON ALLMASTER.id = itr.amID 
+        WHERE inSheet = 1 
+            AND ISNULL(itr.iscanceled, 0) = 0  -- Exclude cancelled transactions
+            AND itr.DocDate >= @StartDate  -- Move DocDate filter here for better performance
+            AND itr.DocDate <= @EndDate
+    ) transaction_data
+    GROUP BY itemid
+) inv ON a.id = inv.itemid
+LEFT JOIN (
+    -- Get latest cost summary record for each item using ROW_NUMBER
+    SELECT 
+        ItemCostCodeID,
+        PrevQty,
+        CAST(PrevVal AS DECIMAL(18,4)) as PrevVal,  -- Explicit cast to ensure proper data type
+        RemainQty,
+        CAST(RemainVal AS DECIMAL(18,4)) as RemainVal,  -- Explicit cast to ensure proper data type
+        LyID,
+        CostPeriodID
+    FROM (
+        SELECT *,
+               ROW_NUMBER() OVER (PARTITION BY ItemCostCodeID ORDER BY CostPeriodID DESC) as rn
+        FROM ITEMCOSTSUM 
+        WHERE LyID = @CostYear
+            AND CostPeriodID <= @CostPeriod  -- Only periods up to our end date period
+    ) ranked_cost
+    WHERE rn = 1
+) cost ON a.id = cost.ItemCostCodeID
+WHERE 1=1 
+  -- AND a.id IN (20026507,20134618)  -- Specific item filter
+    AND EXISTS (  -- Only include items that have transactions in the date range
+        SELECT 1 
+        FROM [ts_zakcret_ae].[dbo].[ITEMTRN] itr2 
+        WHERE itr2.itemid = a.id 
+            AND itr2.DocDate >= @StartDate 
+            AND itr2.DocDate <= @EndDate
+            AND itr2.inSheet = 1
+            AND ISNULL(itr2.iscanceled, 0) = 0
+    ) ;
+		";
+	
+try {
+    $data = $capsule->connection($dbType)->select($sql);
+   // echo '<pre>'; print_r($data);
+	if (isset($_GET['dev']))
+	{
+		echo json_encode($data);exit;
+	}
+} catch (Exception $e) {
+    echo '<pre style=\"color:red\">SQL Error: ' . $e->getMessage() . '</pre>';
+}
+
+//		exit;
+	
+		
+		
+
+//var_dump($capsule);exit;
+// CRUD logic via action
+$action = $_GET['action'] ?? 'view';
+
+switch ($action) {
+    case 'insert':
+       // Capsule::table('ItemBarcode')->insert([
+       //     'itemid' => 999999,
+        //    'sizeid' => 76,
+        //    'colorcode' => 18
+       // ]);
+        echo "✅ Inserted test row.";
+        break;
+
+    case 'update':
+        //Capsule::table('ItemBarcode')->where('itemid', 999999)->update([
+         //   'colorcode' => 99
+      //  ]);
+        echo "✅ Updated row.";
+        break;
+
+    case 'delete':
+        //Capsule::table('ItemBarcode')->where('itemid', 999999)->delete();
+        echo "🗑️ Deleted row.";
+        break;
+
+    case 'view':
+    default:
+        //$data = Capsule::table('ItemBarcode')->limit(100)->get();
+		
+		
+        echo "<link rel='stylesheet' href='https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css' />";
+        echo "<script src='https://code.jquery.com/jquery-3.6.0.min.js'></script>";
+        echo "<script src='https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js'></script>";
+
+        echo "<h2>$dbType: Timos Data</h2>";
+        echo "<table id='tbl' class='display'><thead><tr>";
+        if (count($data)) foreach ($data[0] as $k => $v) echo "<th>$k</th>";
+        echo "</tr></thead><tbody>";
+        foreach ($data as $row) {
+            echo "<tr>";
+            foreach ($row as $v) echo "<td>" . htmlspecialchars($v) . "</td>";
+            echo "</tr>";
+        }
+        echo "</tbody></table>";
+        echo "<script>$(document).ready(() => $('#tbl').DataTable());</script>";
+        break;
+}
+?>
+<!-- 
+<hr>
+<a href='?db=sqlserver'>View</a> |
+
+<a href='?db=sqlserver&action=insert'>Insert</a> |
+<a href='?db=sqlserver&action=update'>Update</a> |
+<a href='?db=sqlserver&action=delete'>Delete</a>
+-->

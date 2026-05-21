@@ -1,0 +1,275 @@
+{% if _get.dev  %} 
+	<nav id="column-left">
+  <div id="navigation"><span class="fa fa-bars"></span> {{ text_navigation }}</div>
+  <ul id="menu">
+    {% set i = 0 %}
+    {% for menu in menus %}
+    <li id="{{ menu.id }}">
+        {% if menu.href %}<a href="{{ menu.href }}"><i class="fa {{ menu.icon }} fw"></i> {{ menu.name }}</a>{% else %}<a href="#collapse{{ i }}" data-bs-toggle="collapse" class="parent collapsed"><i class="fa {{ menu.icon }} fw"></i> {{ menu.name }}</a>{% endif %}
+        {% if menu.children %}
+          <ul id="collapse{{ i }}" class="collapse">
+            {% set j = 0 %}
+            {% for children_1 in menu.children %}
+              <li>{% if children_1.href %}
+                  <a href="{{ children_1.href }}">{{ children_1.name }}</a>
+                {% else %}
+                  <a href="#collapse{{ i }}-{{ j }}" data-bs-toggle="collapse" class="parent collapsed">{{ children_1.name }}</a>
+                {% endif %}
+
+                {% if children_1.children %}
+                  <ul id="collapse{{ i }}-{{ j }}" class="collapse">
+                    {% set k = 0 %}
+                    {% for children_2 in children_1.children %}
+                      <li>{% if children_2.href %}
+                          <a href="{{ children_2.href }}">{{ children_2.name }}</a>
+                        {% else %}
+                          <a href="#collapse-{{ i }}-{{ j }}-{{ k }}" data-bs-toggle="collapse" class="parent collapsed">{{ children_2.name }}</a>
+                        {% endif %}
+                        {% if children_2.children %}
+                          <ul id="collapse-{{ i }}-{{ j }}-{{ k }}" class="collapse">
+                            {% for children_3 in children_2.children %}
+                              <li><a href="{{ children_3.href }}">{{ children_3.name }}</a></li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}</li>
+                      {% set k = k + 1 %}
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+				</li>
+              {% set j = j + 1 %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </li>
+    {% set i = i + 1 %}
+    {% endfor %}
+  </ul>
+  <div id="stats">
+    <ul>
+      <li>
+        <div>{{ text_complete_status }} <span class="float-right">{{ complete_status }}%</span></div>
+        <div class="progress">
+          <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="{{ complete_status }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ complete_status }}%"> <span class="sr-only">{{ complete_status }}%</span></div>
+        </div>
+      </li>
+      <li>
+        <div>{{ text_processing_status }} <span class="float-right">{{ processing_status }}%</span></div>
+        <div class="progress">
+          <div class="progress-bar progress-bar-warning" role="progressbar" aria-valuenow="{{ processing_status }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ processing_status }}%"> <span class="sr-only">{{ processing_status }}%</span></div>
+        </div>
+      </li>
+      <li>
+        <div>{{ text_other_status }} <span class="float-right">{{ other_status }}%</span></div>
+        <div class="progress">
+          <div class="progress-bar progress-bar-danger" role="progressbar" aria-valuenow="{{ other_status }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ other_status }}%"> <span class="sr-only">{{ other_status }}%</span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</nav>
+{% else %}
+<!-- Sidebar: collapses on mobile, column on lg+ -->
+    <aside>
+		<div id="sidebar" class="offcanvas offcanvas-start" data-bs-backdrop="false" tabindex="-1" aria-labelledby="sidebarLabel"  data-bs-scroll="true">
+        <div class="bg-dark text-white p-3 d-flex flex-column
+            position-lg-sticky top-lg-0 vh-100 overflow-lg-auto">
+           <div class="offcanvas-header">
+				<img src="admin/view/image/catalog/logo.png" style="width:25%;" alt="Zakcret logo" title="{{ heading_title }}" />
+				<button type="button" class="btn-close bg-white" data-bs-dismiss="offcanvas"></button>
+			</div>
+			<div class="offcanvas-body p-0">
+				<div class="bg-dark text-white p-3 d-flex flex-column
+                      position-lg-sticky top-lg-0 vh-lg-100 overflow-lg-auto">
+					<h6 class="text-uppercase small opacity-75 mb-3">{{ text_navigation }}</h6>
+					 <ul class="nav nav-pills flex-column mb-auto gap-2">
+					  
+							
+							<div class="dropdown w-100" data-bs-theme="dark">
+							  <button
+								class="btn btn-outline-light w-100 text-start d-flex align-items-center justify-content-between"
+								data-bs-toggle="dropdown"
+								data-bs-auto-close="outside"
+								data-bs-display="static">
+								<span><i class="bi bi-gear me-2"></i> Σύστημα</span>
+								<i class="bi bi-chevron-down ms-2"></i>
+							  </button>
+
+							  <ul class="dropdown-menu w-100 position-static mt-2 border-0 shadow-sm rounded-3">
+								<li>
+									<a class="dropdown-item rounded-2" href="#"><i class="bi bi-translate me-2"></i> Ρυθμίσεις</a>
+								</li>
+								<li class="px-2">
+									<button class="btn w-100 text-start d-flex align-items-center justify-content-between
+										btn-dark bg-transparent border-0"
+									  data-bs-toggle="collapse" data-bs-target="#sysUsersSub" aria-expanded="false">
+										<span><i class="bi bi-sliders me-2"></i> Χρήστες</span>
+										<i class="bi bi-chevron-down"></i>
+									</button>
+									<div id="sysUsersSub" class="collapse mt-2 ps-4">
+									<ul class="list-unstyled mb-2">
+									  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-gear-wide me-2"></i> Γενικές</a></li>
+									  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-shield-check me-2"></i> Ασφάλεια</a></li>
+									  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-plug me-2"></i> Ενσωματώσεις</a></li>
+									</ul>
+								  </div>
+								</li>
+								<li class="px-2">
+									<button class="btn w-100 text-start d-flex align-items-center justify-content-between
+										btn-dark bg-transparent border-0"
+									  data-bs-toggle="collapse" data-bs-target="#sysLocalSub" aria-expanded="false">
+										<span><i class="bi bi-translate me-2"></i>Τοπική Προσαρμογή</span>
+										<i class="bi bi-chevron-down"></i>
+									</button>
+									<div id="sysLocalSub" class="collapse mt-2 ps-4">
+										<ul class="list-unstyled mb-2">
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-gear-wide me-2"></i> Γενικές</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-shield-check me-2"></i> Ασφάλεια</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-plug me-2"></i> Ενσωματώσεις</a></li>
+										</ul>
+								  </div>
+								</li>
+								<li class="px-2">
+									<button class="btn w-100 text-start d-flex align-items-center justify-content-between
+										btn-dark bg-transparent border-0"
+									  data-bs-toggle="collapse" data-bs-target="#sysMaintainanceSub" aria-expanded="false">
+										<span><i class="bi bi-tools me-2"></i>Τοπική Προσαρμογή</span>
+										<i class="bi bi-chevron-down"></i>
+									</button>
+									<div id="sysMaintainanceSub" class="collapse mt-2 ps-4">
+										<ul class="list-unstyled mb-2">
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-gear-wide me-2"></i> Γενικές</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-shield-check me-2"></i> Ασφάλεια</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-plug me-2"></i> Ενσωματώσεις</a></li>
+										</ul>
+								  </div>
+								</li>
+							  </ul>
+							</div>
+
+						</li>
+						
+						
+						
+						<li class="nav-item">
+							<div class="dropdown w-100" data-bs-theme="dark">
+							  <button
+								class="btn btn-outline-light w-100 text-start d-flex align-items-center justify-content-between"
+								data-bs-toggle="dropdown"
+								data-bs-auto-close="outside"
+								data-bs-display="static"> 
+								<span><i class="bi bi-puzzle me-2"></i> Επεκτάσεις</span>
+								<i class="bi bi-chevron-down ms-2"></i>
+							  </button>
+							  <ul class="dropdown-menu w-100 position-static mt-2 border-0 shadow-sm rounded-3">
+								<li><h6 class="dropdown-header">Περιεχόμενα</h6></li>
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-shop me-2"></i> Marketplace</a></li>
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-box-arrow-in-down me-2"></i> Εγκατάσταση Επεκτάσεων</a></li>
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-puzzle me-2"></i> Επεκτάσεις</a></li>
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-sliders me-2"></i> Τροποποιήσεις</a></li>
+							  </ul>
+							</div>
+						</li>
+						<li>
+							<div class="dropdown w-100" data-bs-theme="dark">
+							  <button
+								class="btn btn-outline-light w-100 text-start d-flex align-items-center justify-content-between"
+								data-bs-toggle="dropdown"
+								data-bs-auto-close="outside"
+								data-bs-display="static">
+								<span><i class="bi bi-person-circle me-2"></i> Πελάτες</span>
+								<i class="bi bi-chevron-down ms-2"></i>
+							  </button>
+							  <ul class="dropdown-menu w-100 position-static mt-2 border-0 shadow-sm rounded-3">
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-person-lines-fill me-2"></i> Πελάτες</a></li>
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-people me-2"></i> Ομάδες Πελατών</a></li>
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-check2-circle me-2"></i> Customer Approvals</a></li>
+								<li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-ui-checks-grid me-2"></i> Προσαρμοσμένα πεδία</a></li>
+							  </ul>
+							</div>
+						</li>
+						<li>
+							<div class="dropdown w-100" data-bs-theme="dark">
+							  <button
+								class="btn btn-outline-light w-100 text-start d-flex align-items-center justify-content-between"
+								data-bs-toggle="dropdown"
+								data-bs-auto-close="outside"
+								data-bs-display="static">
+								<span><i class="bi bi-gear me-2"></i> Σύστημα</span>
+								<i class="bi bi-chevron-down ms-2"></i>
+							  </button>
+
+							  <ul class="dropdown-menu w-100 position-static mt-2 border-0 shadow-sm rounded-3">
+								<li>
+									<a class="dropdown-item rounded-2" href="#"><i class="bi bi-translate me-2"></i> Ρυθμίσεις</a>
+								</li>
+								<li class="px-2">
+									<button class="btn w-100 text-start d-flex align-items-center justify-content-between
+										btn-dark bg-transparent border-0"
+									  data-bs-toggle="collapse" data-bs-target="#sysUsersSub" aria-expanded="false">
+										<span><i class="bi bi-sliders me-2"></i> Χρήστες</span>
+										<i class="bi bi-chevron-down"></i>
+									</button>
+									<div id="sysUsersSub" class="collapse mt-2 ps-4">
+									<ul class="list-unstyled mb-2">
+									  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-gear-wide me-2"></i> Γενικές</a></li>
+									  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-shield-check me-2"></i> Ασφάλεια</a></li>
+									  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-plug me-2"></i> Ενσωματώσεις</a></li>
+									</ul>
+								  </div>
+								</li>
+								<li class="px-2">
+									<button class="btn w-100 text-start d-flex align-items-center justify-content-between
+										btn-dark bg-transparent border-0"
+									  data-bs-toggle="collapse" data-bs-target="#sysLocalSub" aria-expanded="false">
+										<span><i class="bi bi-translate me-2"></i>Τοπική Προσαρμογή</span>
+										<i class="bi bi-chevron-down"></i>
+									</button>
+									<div id="sysLocalSub" class="collapse mt-2 ps-4">
+										<ul class="list-unstyled mb-2">
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-gear-wide me-2"></i> Γενικές</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-shield-check me-2"></i> Ασφάλεια</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-plug me-2"></i> Ενσωματώσεις</a></li>
+										</ul>
+								  </div>
+								</li>
+								<li class="px-2">
+									<button class="btn w-100 text-start d-flex align-items-center justify-content-between
+										btn-dark bg-transparent border-0"
+									  data-bs-toggle="collapse" data-bs-target="#sysMaintainanceSub" aria-expanded="false">
+										<span><i class="bi bi-tools me-2"></i>Τοπική Προσαρμογή</span>
+										<i class="bi bi-chevron-down"></i>
+									</button>
+									<div id="sysMaintainanceSub" class="collapse mt-2 ps-4">
+										<ul class="list-unstyled mb-2">
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-gear-wide me-2"></i> Γενικές</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-shield-check me-2"></i> Ασφάλεια</a></li>
+										  <li><a class="dropdown-item rounded-2" href="#"><i class="bi bi-plug me-2"></i> Ενσωματώσεις</a></li>
+										</ul>
+								  </div>
+								</li>
+							  </ul>
+							</div>
+
+						</li>
+					  </ul>
+					  <div class="mt-auto d-md-none pt-3 border-top border-secondary">
+						<div class="dropdown">
+						  <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+							<img src="admin/view/image/img/undraw_profile.svg" class="rounded-circle me-2" width="32" height="32" alt="">
+							<strong>Irida</strong>
+						  </a>
+						  <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+							<li><a class="dropdown-item" href="#">Profile</a></li>
+							<li><a class="dropdown-item" href="#">Settings</a></li>
+							<li><a class="dropdown-item" href="#">Profile</a></li>
+							<li><hr class="dropdown-divider"></li>
+							<li><a class="dropdown-item" href="#">Sign out</a></li>
+						  </ul>
+						</div>
+					  </div>
+				</div>
+			</div>
+      </div>
+    </aside>
+{% endif %}

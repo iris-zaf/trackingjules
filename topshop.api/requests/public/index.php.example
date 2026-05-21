@@ -1,0 +1,26 @@
+<?php
+#http://localhost/laravel_db_sqlserver_starter/public/index.php
+require __DIR__ . '/../vendor/autoload.php';
+
+use Illuminate\Database\Capsule\Manager as Capsule;
+
+$configs = require __DIR__ . '/../config/database.php';
+
+$dbType = $_GET['db'] ?? 'sqlserver';
+if (!isset($configs[$dbType])) die("Invalid db=...");
+
+$capsule = new Capsule;
+$capsule->addConnection($configs[$dbType]);
+$capsule->setAsGlobal();
+$capsule->bootEloquent();
+
+// Example query
+$data = Capsule::table('ItemBarcode')->where('itemid', 20020433)->get();
+
+echo "<h2>$dbType results</h2><pre>";
+print_r($data);
+?>
+<hr>
+<a href='?db=sqlserver'>SQL Server</a> |
+<a href='?db=mysql'>MySQL</a> |
+<a href='?db=oracle'>Oracle</a>

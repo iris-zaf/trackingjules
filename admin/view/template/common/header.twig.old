@@ -1,0 +1,112 @@
+<div class="container-fluid" style="background-color: #EDEDED;" >
+				<div id="header-logo" class="navbar-header" style="background-color:#34495e !important;padding-bottom:20px;" ><a href="{{ home }}" class="navbar-brand"><img src="view/image/logo.png" style="width:80%;color: #f00;-webkit-filter: invert(100%); filter: invert(100%);" alt="{{ heading_title }}" title="{{ heading_title }}" /></a></div>
+				{% if logged %}
+					<div class="nav toggle"><a href="#"  id="menu_toggle" class=""><span class="fa fa-bars" style="font-size:30px;"></span>
+					</a></div>
+					<ul class="nav navbar-nav navbar-right">
+						<li class="hidden-sm"><a  href="{{ profiler_debug }}" style="color:red !important;">Profiler Debug</a></li>
+						<li class="navbar-list">
+						<button id="cc-btn" style="line-height: 60px; padding-left: 10px; padding-right: 10px; border: 0; background: none;"><i class="fa fa-window-close-o"></i> <span class="hidden-xs hidden-sm hidden-md"> Clear cache</span></button>
+						
+					</li>
+					<li role="presentation" class="dropdown navbar-list">
+					  <a href="javascript:;" class="dropdown-toggle info-number" data-bs-toggle="dropdown" aria-expanded="false">
+						<i class="fa fa-envelope-o"></i>
+						<span class="badge bg-green">6</span>
+					  </a>
+					  <ul id="menu1" class="dropdown-menu list-unstyled msg_list" role="menu">
+						<div class="text-danger" class="margin:5px;">Delayed vouchers alert</div>
+						<li>
+						  <a>
+							<span class="image"><img src="images/img.jpg" alt="Profile Image" /></span>
+							<span>
+							  <span>Voucher-Kalamata</span>
+							  <span class="time">3 mins ago</span>
+							</span>
+							<span class="message">
+							  Film festivals used to be do-or-die moments for movie makers. They were where...
+							</span>
+						  </a>
+						</li>
+						<li>
+						  <a>
+							<span class="image"><img src="images/img.jpg" alt="Profile Image" /></span>
+							<span>
+							  <span>Delete Voucher-Peiraias</span>
+							  <span class="time">3 mins ago</span>
+							</span>
+							<span class="message">
+							  Film festivals used to be do-or-die moments for movie makers. They were where...
+							</span>
+						  </a>
+						</li>
+						<li>
+						  <a>
+							<span class="image"><img src="images/img.jpg" alt="Profile Image" /></span>
+							<span>
+							  <span>Voucher Komotini</span>
+							  <span class="time">3 mins ago</span>
+							</span>
+							<span class="message">
+							  Film festivals used to be do-or-die moments for movie makers. They were where...
+							</span>
+						  </a>
+						</li>						
+						<li>
+						  <div class="text-center">
+							<a>
+							  <strong>See All Alerts</strong>
+							  <i class="fa fa-angle-right"></i>
+							</a>
+						  </div>
+						</li>
+					  </ul>
+					</li>
+					  <li class="dropdown navbar-list">
+						<a href="#" class="dropdown-toggle" data-bs-toggle="dropdown"><img src="{{ image }}" alt="{{ firstname }} {{ lastname }}" title="{{ username }}" id="user-profile" class="img-circle" />{{ firstname }} {{ lastname }} <i class="fa fa-caret-down fa-fw"></i></a>
+						<ul class="dropdown-menu dropdown-usermenu pull-right">
+						  <li><a href="{{ profile }}">{{ text_profile }}</a></li>						 
+						  <li class="dropdown-header">{{ text_store }}</li>
+						  {% for store in stores %}
+						  <li><a href="{{ store.href }}" target="_blank">{{ store.name }}</a></li>
+						  {% endfor %}						    
+						</ul>
+					  </li>
+					<li class="navbar-list"><a href="{{ logout }}" ><i class="fa fa-sign-out"></i> <span class="hidden-xs hidden-sm hidden-md">{{ text_logout }}</span></a>
+					</li>
+					<script>
+					  (function ($) {
+						$(function () {
+						  $('.navbar-list > a').addClass('btn btn-warning');
+						});
+					  })(jQuery);
+					</script>
+				</ul>
+				<script>
+				  (function ($) {
+					$(function () {
+					  // Clear cache button
+					  $('#cc-btn').on('click', function () {
+						var ccbtn = $(this);
+						$.ajax({
+						  url: 'index.php?route=common/developer/cache&user_token={{ user_token }}',
+						  type: 'get',
+						  dataType: 'json',
+						  beforeSend: function () { ccbtn.button('loading'); },
+						  success: function (json) {
+							if (json.success) {
+							  ccbtn.html('<i class="fa fa-check-circle-o"></i> <span class="hidden-xs hidden-sm hidden-md"> Cache removed</span>').addClass('text-success');
+							} else {
+							  ccbtn.addClass('text-danger');
+							}
+						  },
+						  error: function (xhr, status, err) { alert(err + "\n" + xhr.statusText + "\n" + xhr.responseText); }
+						});
+					  });
+
+					  // Add button style to navbar links
+					  $('.navbar-list > a').addClass('btn btn-warning');
+					});
+				  })(jQuery);
+				</script>
+				{% endif %} </div>

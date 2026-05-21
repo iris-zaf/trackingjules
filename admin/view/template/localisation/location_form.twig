@@ -1,0 +1,83 @@
+{{ header }}{{ column_left }}
+  <div class="container-fluid">
+	<div class="row mt-4">
+	  <div class="col-12 d-flex align-items-center">
+		<h3 class="m-2">
+		  <i class="bi bi-pencil"></i> {{ text_form }}
+		</h3>
+		<div class="d-flex align-items-center gap-2">
+		 <button type="submit" form="form-location" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-success"><i class="bi bi-floppy2-fill"></i></button>
+		  <a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-warning"><i class="bi bi-reply-all"></i></a>
+		</div>
+	  </div>
+	</div>
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-location" >
+          <div class="mb-3 required">
+            <label class="col-sm-2 form-label" for="input-name">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control" />
+              {% if error_name %}
+              <div class="text-danger">{{ error_name }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="mb-3 required">
+            <label class="col-sm-2 form-label" for="input-address">{{ entry_address }}</label>
+            <div class="col-sm-10">
+              <textarea type="text" name="address" placeholder="{{ entry_address }}" rows="5" id="input-address" class="form-control">{{ address }}</textarea>
+              {% if error_address %}
+              <div class="text-danger">{{ error_address }}</div>
+             {% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="col-sm-2 form-label" for="input-geocode"><span data-bs-toggle="tooltip" data-container="#content" title="{{ help_geocode }}">{{ entry_geocode }}</span></label>
+            <div class="col-sm-10">
+              <input type="text" name="geocode" value="{{ geocode }}" placeholder="{{ entry_geocode }}" id="input-geocode" class="form-control" />
+            </div>
+          </div>
+          <div class="mb-3 required">
+            <label class="col-sm-2 form-label" for="input-telephone">{{ entry_telephone }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="telephone" value="{{ telephone }}" placeholder="{{ entry_telephone }}" id="input-telephone" class="form-control" />
+              {% if error_telephone %}
+              <div class="text-danger">{{ error_telephone }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="col-sm-2 form-label" for="input-fax">{{ entry_fax }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="fax" value="{{ fax }}" placeholder="{{ entry_fax }}" id="input-fax" class="form-control" />
+            </div>
+          </div>          
+          <div class="mb-3">
+            <label class="col-sm-2 form-label" for="input-image">{{ entry_image }}</label>
+            <div class="col-sm-10"><a href="" id="thumb-image" data-bs-toggle="image" class="img-thumbnail"><img src="{{ thumb }}" alt="" title="" data-placeholder="{{ placeholder }}" /></a>
+              <input type="hidden" name="image" value="{{ image }}" id="input-image" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="col-sm-2 form-label" for="input-open"><span data-bs-toggle="tooltip" data-container="#content" title="{{ help_open }}">{{ entry_open }}</span></label>
+            <div class="col-sm-10">
+              <textarea name="open" rows="5" placeholder="{{ entry_open }}" id="input-open" class="form-control">{{ open }}</textarea>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="col-sm-2 form-label" for="input-comment"><span data-bs-toggle="tooltip" data-container="#content" title="{{ help_comment }}">{{ entry_comment }}</span></label>
+            <div class="col-sm-10">
+              <textarea name="comment" rows="5" placeholder="{{ entry_comment }}" id="input-comment" class="form-control">{{ comment }}</textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{{ footer }}

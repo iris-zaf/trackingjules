@@ -1,0 +1,12 @@
+{{ header }}
+
+<div class="container mt-4">
+    {% if error is defined %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% else %}
+        <h3>Προεπισκόπηση Voucher</h3>
+        <iframe src="{{ pdf_url }}" width="100%" height="800px" style="border: none;"></iframe>
+    {% endif %}
+</div>
+
+{{ footer }}

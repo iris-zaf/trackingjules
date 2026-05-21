@@ -1,0 +1,374 @@
+{{ header }}
+{{ column_left }}
+<div id="content" class="container-fluid">
+	<div class="container-fluid mt-4 mb-4">
+		<div class="float-end">
+			<button type="button" data-bs-toggle="tooltip" title="{{ button_delete }}"
+				  class="btn btn-danger"
+				  onclick="confirm('{{ text_confirm }}') ? $('#form-tracking').submit() : false;">
+				<i class="bi bi-trash"></i>
+			</button>
+				<button type="submit" id="button-shipping" form="form-tracking" formaction="{{ shipping }}" formtarget="_blank" data-bs-toggle="tooltip" title="{{ button_shipping_print }}" class="btn btn-info"><i class="bi bi-truck"></i></button>
+				<button type="submit" id="button-invoice" form="form-tracking" formaction="{{ invoice }}" formtarget="_blank" data-bs-toggle="tooltip" title="{{ button_invoice_print }}" class="btn btn-secondary"><i class="bi bi-printer"></i></button>		
+		</div>
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+			{% for breadcrumb in breadcrumbs %}
+				<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+			{% endfor %}
+			</ol>
+		</nav>
+	</div>
+	{% if error_warning %}
+		<div class="alert alert-danger alert-dismissible"><i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+	{% endif %}
+	{% if success %}
+		<div class="alert alert-success alert-dismissible"><i class="bi bi-check-circle"></i> {{ success }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+	{% endif %}
+	<!-- filters -->	
+	<div class="row">
+		<div id="filter-tracking" class="col-md-3 col-12 order-1 order-md-2 d-block d-sm-block mb-3">
+			<div class="card">
+				<div class="card-body bg-body-tertiary">
+					<h3 class="card-title"><i class="bi bi-funnel"></i> {{ text_filter }}</h3>
+					<div class="mb-3">
+						<label class="form-label" for="input-track_id_group">{{ entry_track_id_group }}</label>
+						<input type="text" name="filter_track_id_group" value="{{ filter_track_id_group }}" placeholder="{{ entry_track_id_group }}" id="input-track_id_group" class="form-control" />
+					 </div>
+					<div class="mb-3">
+						<label class="form-label" for="input-customer_id_from">{{ entry_customer_id_from }}</label>
+						<input type="text" name="filter_customer_id_from" value="{{ filter_customer_id_from }}" placeholder="{{ entry_customer_id_from }}" id="input-customer_id_from" class="form-control" />
+					</div>
+					<div class="mb-3">
+
+						<label class="form-label" for="input-track_group_status_id">{{ entry_track_group_status_id}}</label>
+						<select name="filter_track_group_status_id" id="input-track_group_status_id" class="form-select" multiple aria-label="Multiple select status" size="10">
+							{#<option value="">{{text_master_statuses}}</option>#}
+							
+							{% for track_master_status in track_master_statuses %}
+								{% if track_master_status.track_group_status_id in filter_track_group_status_id %}
+									<option value="{{ track_master_status.track_group_status_id }}" selected="selected">{{ track_master_status.track_group_status_name }}</option>
+								{% else %}
+									<option value="{{ track_master_status.track_group_status_id }}">{{ track_master_status.track_group_status_name }}</option>
+								{% endif %}
+							{% endfor %}            
+						</select>
+					</div>
+					<div class="mb-3">
+						<label class="form-label" for="input-state">{{ entry_state}}</label>
+						<select name="filter_state_id" id="input-state" class="form-select">
+							<option value="">{{text_state}}</option>
+							
+							{% for state in states %}
+								{% if state.id == filter_state_id  %}
+									<option value="{{ state.id }}" selected="selected">{{ state.name }}</option>
+								{% else %}
+									<option value="{{ state.id }}">{{ state.name }}</option>
+								{% endif %}
+							{% endfor %}            
+						</select>
+					</div>
+					
+					
+					<div class="mb-3">
+						<label class="form-label" for="input-date-added">{{ entry_date_added }}</label>
+						<div class="input-group date" id="input-date-added">
+							<input type="text" class="form-control" id="date" name="filter_date_added" value="{{ filter_date_added }}" placeholder="{{ entry_date_added }}" data-date-format="YYYY-MM-DD"/>
+							<span class="input-group-append">
+								<span class="input-group-text bg-light d-block"><i class="bi bi-calendar3"></i></span>
+							</span>
+						</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label" for="input-date-modified">{{ entry_date_modified }}</label>
+						<div class="input-group date" id="input-date-modified">
+							<input type="text" class="form-control" id="date" name="filter_date_modified" value="{{ filter_date_modified }}" placeholder="{{ entry_date_modified }}" data-date-format="YYYY-MM-DD"/>
+							<span class="input-group-append">
+								<span class="input-group-text bg-light d-block"><i class="bi bi-calendar3"></i></span>
+							</span>
+						</div>
+					</div>
+					<div class="float-end">
+						<button type="button" id="button-filter" class="btn btn-dark"><i class="bi bi-funnel"></i> {{ button_filter }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- table grid -->
+		<div class="col-md-9 col-md-pull-3 col-sm-12">
+			<div class="card bg-body-tertiary">
+				<div class="card-body">
+					<h3 class="card-title"><i class="bi bi-truck"></i>  {{ text_list }}</h3>
+					<form method="post" action="" enctype="multipart/form-data" id="form-tracking">
+						<div class="table-responsive">
+							<table class="table table-bordered  table-hover">
+								<thead class="table-warning ">
+									<tr>
+										<td class="text-center">
+											<input type="checkbox" class="form-check" onclick="$('input[name*=\'selected\']').prop('checked', this.checked);" />
+										</td>
+										<td class="text-end">
+											{% if sort == 'track_id_group' %} 
+												<a href="{{ sort_track_id_group }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">{{ column_track_id_group }}</a> 
+											{% else %} 
+												<a href="{{ sort_track_id_group }}" class="text-decoration-none text-dark fw-bold">{{ column_track_id_group }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-start">
+											{% if sort == 'track_group_status_id' %} 
+												<a href="{{ sort_track_group_status_id }} text-decoration-none text-dark fw-bold" class="{{ order|lower }}">{{ column_track_group_status_id }}</a> 
+											{% else %} 
+												<a href="{{ sort_track_group_status_id }}" class="text-decoration-none text-dark fw-bold">{{ column_track_group_status_id }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-start">
+											{% if sort == 'customer_id_from' %} 
+												<a href="{{ sort_customer_id_from }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">{{ column_customer_id_from }}</a> 
+											{% else %}
+												<a href="{{ sort_customer_id_from }}" class="text-decoration-none text-dark fw-bold">{{ column_customer_id_from }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-start">
+											<span class="text-decoration-none text-dark fw-bold">{{ column_sxolia }}</span> 
+										</td>
+										<td class="text-start">
+											{% if sort == 'date_added' %} 
+												<a href="{{ sort_date_added }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">
+												{{ column_date_added }}</a> 
+											{% else %} 
+												<a href="{{ sort_date_added }}" class="text-decoration-none text-dark fw-bold">{{ column_date_added }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-start">
+											{% if sort == 'date_modified' %} 
+												<a href="{{ sort_date_modified }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">
+												{{ column_date_modified }}</a> 
+											{% else %} 
+												<a href="{{ sort_date_modified }}" class="text-decoration-none text-dark fw-bold">{{ column_date_modified }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-start">
+											{% if sort == 'customer_id_added' %} 
+												<a href="{{ sort_customer_id_added }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">
+												{{ column_customer_id_added }}</a> 
+											{% else %} 
+												<a href="{{ sort_customer_id_added }}" class="text-decoration-none text-dark fw-bold">{{ column_customer_id_added }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-start">
+											{% if sort == 'customer_id_modified' %} 
+												<a href="{{ sort_customer_id_modified }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">
+												{{ column_customer_id_modified }}</a> 
+											{% else %} 
+												<a href="{{ sort_customer_id_modified }}" class="text-decoration-none text-dark fw-bold">{{ column_customer_id_modified }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-start">
+											{% if sort == 'state' %} 
+												<a href="{{ sort_state_id }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">{{ column_state }}</a> 
+											{% else %}
+												<a href="{{ sort_state_id }}" class="text-decoration-none text-dark fw-bold">{{ column_state }}</a> 
+											{% endif %}
+										</td>
+										<td class="text-end text-decoration-none text-dark fw-bold">{{ column_action }}</td>
+									</tr>
+								</thead>
+								<tbody>
+								{% if trackings %}
+									{% for tracking in trackings %}
+										<tr>
+											<td class="text-center"> 
+											{% if tracking.track_id_group in selected %}
+												<input type="checkbox" name="selected[]" value="{{ tracking.track_id_group }}" checked="checked" />
+											{% else %}
+												<input type="checkbox" name="selected[]" value="{{ tracking.track_id_group }}" />
+											{% endif %}
+											<td class="text-start">{{ tracking.track_id_group }}</td>
+											<td class="text-start">{{tracking.track_group_status_name}}[{{ tracking.track_group_status_id }}]</td>
+											<td class="text-start">{{tracking.customer_from }}[{{ tracking.customer_id_from }}]</td>
+											<td class="text-start">{{ tracking.sxolia }}</td>
+											<td class="text-start">{{ tracking.date_added }}</td>
+											<td class="text-start">
+												{% if tracking.date_modified is not empty %}
+													{{ tracking.date_modified }}
+												{% endif %}	
+											</td>
+											<td class="text-start">
+												{% if tracking.customer_id_added %}
+													{{tracking.customer_added }}[{{ tracking.customer_id_added }}]
+												{% endif %}
+											</td>
+											<td class="text-start">
+												{% if tracking.customer_id_modified %}
+													{{tracking.customer_modified }}[{{ tracking.customer_id_modified }}]
+												{% endif %}
+											</td>
+											<td class="text-start">{{ tracking.state }}</td>
+											<td class="text-start">
+												<a href="{{ tracking.view }}" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-primary"><i class="bi bi-eye"></i></a>
+											</td>
+										</tr>
+									{% endfor %}
+								{% else %}
+									<tr>
+									  <td class="text-center" colspan="15">{{ text_no_results }}</td>
+									</tr>
+								{% endif %}
+								</tbody>
+					
+							</table>
+						</div>
+					</form>
+					<div class="row">
+						<div class="col-sm-6 text-sttart">{{ pagination }}</div>
+						<div class="col-sm-6 text-end">{{ results }}</div>
+					</div>
+				</div>
+			</div>
+		</div>
+  </div>
+  <script type="text/javascript"><!--
+$('#button-filter').on('click', function() {
+	url = '';
+
+	var filter_track_id_group = $('input[name=\'filter_track_id_group\']').val();
+
+	if (filter_track_id_group) {
+		url += '&filter_track_id_group=' + encodeURIComponent(filter_track_id_group);
+	}
+
+	var filter_customer_id_from = $('input[name=\'filter_customer_id_from\']').val();
+
+	if (filter_customer_id_from) {
+		url += '&filter_customer_id_from=' + encodeURIComponent(filter_customer_id_from);
+	}
+	
+	var filter_metaforeas_id = $('input[name=\'filter_metaforeas_id\']').val();
+
+	if (filter_metaforeas_id) {
+		url += '&filter_metaforeas_id=' + encodeURIComponent(filter_metaforeas_id);
+	}
+
+	var filter_track_group_status_id = $('select[name=\'filter_track_group_status_id\']').val();
+
+	if (filter_track_group_status_id !== '') {
+		url += '&filter_track_group_status_id=' + encodeURIComponent(filter_track_group_status_id);
+	}
+
+	var filter_state_id = $('input[name=\'filter_state_id\']').val();
+
+	if (filter_state_id) {
+		url += '&filter_state_id=' + encodeURIComponent(filter_state_id);
+	}
+
+	var filter_date_added = $('input[name=\'filter_date_added\']').val();
+
+	if (filter_date_added) {
+		url += '&filter_date_added=' + encodeURIComponent(filter_date_added);
+	}
+
+	var filter_date_modified = $('input[name=\'filter_date_modified\']').val();
+
+	if (filter_date_modified) {
+		url += '&filter_date_modified=' + encodeURIComponent(filter_date_modified);
+	}
+
+	location = 'index.php?route=tracking/trackings&user_token={{ user_token }}' + url;
+});
+//--></script> 
+{#
+  <script type="text/javascript"><!--
+$('input[name=\'filter_customer\']').autocomplete({
+	'source': function(request, response) {
+		$.ajax({
+			url: 'index.php?route=customer/customer/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			dataType: 'json',
+			success: function(json) {
+				response($.map(json, function(item) {
+					return {
+						label: item['name'],
+						value: item['customer_id']
+					}
+				}));
+			}
+		});
+	},
+	'select': function(item) {
+		$('input[name=\'filter_customer\']').val(item['label']);
+	}
+});
+//--></script> 
+  <script type="text/javascript"><!--
+$('input[name^=\'selected\']').on('change', function() {
+	$('#button-shipping, #button-invoice').prop('disabled', true);
+
+	var selected = $('input[name^=\'selected\']:checked');
+
+	if (selected.length) {
+		$('#button-invoice').prop('disabled', false);
+	}
+
+	for (i = 0; i < selected.length; i++) {
+		if ($(selected[i]).parent().find('input[name^=\'shipping_code\']').val()) {
+			$('#button-shipping').prop('disabled', false);
+
+			break;
+		}
+	}
+});
+
+$('#button-shipping, #button-invoice').prop('disabled', true);
+
+$('input[name^=\'selected\']:first').trigger('change');
+
+// IE and Edge fix!
+$('#button-shipping, #button-invoice').on('click', function(e) {
+	$('#form-tracking').attr('action', this.getAttribute('formAction'));
+});
+/*
+$('#form-tracking li:last-child a').on('click', function(e) {
+	e.preventDefault();
+	
+	var element = this;
+	
+	if (confirm('{{ text_confirm }}')) {
+		$.ajax({
+			url: 'index.php?route=api/tracking/delete&api_token={{ api_token }}&store_id={{ store_id }}&order_id=' + $(element).attr('href'),
+			dataType: 'json',
+			beforeSend: function() {
+				$(element).parent().parent().parent().find('button').button('loading');
+			},
+			complete: function() {
+				$(element).parent().parent().parent().find('button').button('reset');
+			},
+			success: function(json) {
+				$('.alert-dismissible').remove();
+	
+				if (json['error']) {
+					$('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="bi bi-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				}
+	
+				if (json['success']) {
+					location = '{{ delete }}';
+				}
+			},
+			error: function(xhr, ajaxOptions, thrownError) {
+				alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+			}
+		});
+	}
+});*/
+//--></script> 
+#}
+</script>
+  <script type="text/javascript"><!--
+  $('.date').datetimepicker({
+    language: '{{ datepicker }}',
+    pickTime: false
+  });
+  //--></script>
+{{ footer }} 

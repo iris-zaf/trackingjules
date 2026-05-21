@@ -1,0 +1,27 @@
+{{ header }}
+<div id="content-print" class="container" style="border">
+	<div class="col-md-12 col-sm-12"> 
+		<table class="table table-bordered mt-4">
+			<thead>
+				<th>voucher</th>
+				<th>delivered</th>
+				<th>status_text</th>
+				<th>message</th>
+				<th>response</th>
+			</thead>
+		{# 	{{ dump(running) }}#}
+		{% if  running %}
+			{% for voucher in running %}		
+				<tbody>
+					<td>{{voucher.voucher_courier}}</td>
+					<td>{{voucher.delivered}}</td>
+					<td>{{voucher.status_text}}</td>
+					<td>{{voucher.message}}</td>
+					<td><pre>{{voucher.response}}</pre></td>
+				</tbody>
+			{% endfor %}
+		{% endif %}
+		</table>
+	</div>
+</div>
+ {{ footer }}

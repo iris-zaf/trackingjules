@@ -1,0 +1,487 @@
+{{ header }}
+<div id="content" class="container-fluid"
+	{% if error_warning %}
+		<div class="alert alert-danger alert-dismissible"><i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+	{% endif %}
+	{% if success %}
+		<div class="alert alert-success alert-dismissible"><i class="bi bi-check-circle"></i> {{ success }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+	{% endif %}
+	<!-- filters -->
+	<div id="filter-trackinga" class="m-3" >			
+		<div class="card">
+			<div class="card-body bg-body-tertiary row">
+				<h3 class="card-title"><i class="bi bi-funnel"></i>Φίλτρα
+				
+				</h3>
+				
+				 <div class="mb-3 col-12 col-md-3">
+					<label class="form-label fw-semibold" for="input-metaforeas_id">{{ entry_metaforeas_id}}</label>
+					<select name="filter_metaforeas_id" id="input-metaforeas_id" class="form-select chosen-select" >
+						<option value="">-- Επιλογή --</option>
+						{% for metaforeas in metaforeis %}
+							{% if metaforeas.metaforeas_id == filter_metaforeas_id %}
+								<option value="{{ metaforeas.metaforeas_id }}" selected="selected">{{ metaforeas.name }}</option>
+							{% else %}
+								<option value="{{ metaforeas.metaforeas_id }}">{{ metaforeas.name }}</option>
+							{% endif %}
+						{% endfor %}            
+					</select>
+				</div>
+				 <div class="mb-3 col-12 col-md-3">
+					<label class="form-label fw-semibold" for="input-track_status_id">{{ entry_track_status_id}}</label>	
+					<select name="filter_track_status_id" id="input-track_status_id" class="form-select chosen-select" multiple aria-label="Multiple select status" >					
+						{% for track_detail_status in track_detail_statuses %}
+							{% if track_detail_status.track_status_id in filter_track_status_id %}
+								<option value="{{ track_detail_status.track_status_id }}" selected="selected">{{ track_detail_status.track_status_name }}</option>
+							{% else %}
+								<option value="{{ track_detail_status.track_status_id }}">{{ track_detail_status.track_status_name }}</option>
+							{% endif %}
+						{% endfor %}            
+					</select>
+				</div>
+				<div class="mb-3 col-5 col-md-3">
+					<label class="form-label fw-semibold" for="input-track_status_id_final">Επιλογή τελευταίου status δελτίου</label>	
+					<select name="filter_track_status_id_final" id="input-track_status_id_final" class="form-select chosen-select" >
+						<option value="">-- Επιλογή --</option>
+						{% for track_detail_status in track_detail_statuses %}
+							{% if track_detail_status.track_status_id == filter_track_status_id_final %}
+								<option value="{{ track_detail_status.track_status_id }}" selected="selected">{{ track_detail_status.track_status_name }}</option>
+							{% else %}
+								<option value="{{ track_detail_status.track_status_id }}">{{ track_detail_status.track_status_name }}</option>
+							{% endif %}
+						{% endfor %}            
+					</select>
+				</div>
+				 <div class="mb-3 col-12 col-md-3">
+					<label class="form-label fw-semibold" for="input-track_group_status_id">{{ entry_track_status_group_id}}</label>
+					<select name="filter_track_group_status_id" id="input-track_group_status_id" class="form-select chosen-select" multiple aria-label="Multiple select status" >
+						
+						{% for track_master_status in track_master_statuses %}
+							{% if track_master_status.track_group_status_id in filter_track_group_status_id %}
+								<option value="{{ track_master_status.track_group_status_id }}" selected="selected">{{ track_master_status.track_group_status_name }}</option>
+							{% else %}
+								<option value="{{ track_master_status.track_group_status_id }}">{{ track_master_status.track_group_status_name }}</option>
+							{% endif %}
+						{% endfor %}            
+					</select>
+				</div>
+				<div class="mb-3 col-12 col-md-3">
+					<label class="form-label fw-semibold" for="input-customer_id_from">{{ entry_customer_id_from}}</label>
+					<select name="filter_customer_id_from" id="input-customer_id_from" class="form-select chosen-select" >
+						<option value="">-- Επιλογή --</option>
+						{% for customer in customers %}
+							{% if customer.customer_id == filter_customer_id_from %}
+								<option value="{{ customer.customer_id}}" selected="selected">{{ customer.name }}</option>
+							{% else %}
+								<option value="{{ customer.customer_id }}">{{ customer.name }}</option>
+							{% endif %}
+						{% endfor %}            
+					</select>
+				</div>
+				<div class="mb-3 col-12 col-md-3">
+					<label class="form-label fw-semibold" for="input-customer_id_to">{{ entry_customer_id_to}}</label>
+					<select name="filter_customer_id_to" id="input-customer_id_to" class="form-select chosen-select" >
+						<option value="">-- Επιλογή --</option>
+						{% for customer in customers %}
+							{% if customer.customer_id == filter_customer_id_to %}
+								<option value="{{ customer.customer_id}}" selected="selected">{{ customer.name }}</option>
+							{% else %}
+								<option value="{{ customer.customer_id }}">{{ customer.name }}</option>
+							{% endif %}
+						{% endfor %}            
+					</select>
+				</div>
+				
+				<div class="mb-3 col-12 col-md-3">
+					<label class="form-label fw-semibold" for="input-date-added-from">Ημερομηνία Από</label>
+					<div class="input-group date" id="input-date-added-from">
+						<input type="text" class="form-control" id="filter_date_added_from" name="filter_date_added_from" value="{{ filter_date_added_from }}" placeholder="από" data-date-format="YYYY-MM-DD"/>
+						<span class="input-group-append">
+							<span class="input-group-text bg-light d-block"><i class="bi bi-calendar3"></i></span>
+						</span>
+					</div>
+				</div>
+				<div class="mb-3 col-12 col-md-3">
+					<label class="form-label fw-semibold" for="input-date-added-to">Ημερομηνία Έως</label>
+					<div class="input-group date" id="input-date-added-to">
+						<input type="text" class="form-control" id="filter_date_added_to" name="filter_date_added_to" value="{{ filter_date_added_to }}" placeholder="έως" data-date-format="YYYY-MM-DD"/>
+						<span class="input-group-append">
+							<span class="input-group-text bg-light d-block"><i class="bi bi-calendar3"></i></span>
+						</span>
+					</div>
+				</div>	
+				<div >
+					<button type="button" id="button-filtera" class="btn btn-dark float-end m-1" ><i class="bi bi-funnel"></i> {{ button_filter }}</button>
+					<button type="button" class="btn btn-warning float-end m-1" id="myResetButton">Reset</button>
+					
+				 </div>	
+			</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="card col-md-6  col-sm-12">
+			<div
+				class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+				<h6 class="m-0 font-weight-bold text-primary">Συνολικό Status φορτωτικών(Master)</h6>	
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-8 col-sm-12">
+					  <div class="chart-area" style="height:320px;">
+						<canvas id="myAreaChartMaster"></canvas>
+					  </div>
+					</div>
+
+					<div class="col-md-4 col-sm-12 mt-3 mt-md-0">
+					  {% set colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796'] %}
+					  <ul class="list-group">
+						{% for it in chart_data_master %}
+						  <li class="list-group-item d-flex justify-content-between align-items-center">
+							<span>
+							  <span style="display:inline-block;width:12px;height:12px;
+										   margin-right:6px;border-radius:2px;
+										   background:{{ colors[loop.index0 % colors|length] }};"></span>
+							  {{ it.label }}
+							</span>
+							<span class="badge bg-secondary rounded-pill">{{ it.value }}</span>
+						  </li>
+						{% endfor %}
+					  </ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="card col-md-6  col-sm-12">
+			<div
+				class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+				<h6 class="m-0 font-weight-bold text-primary">Συνολικό Status δελτίων(Detail)</h6>
+				<a href="{{ export }}" data-toggle="tooltip"  id="btn-export" title="Export Tracking Details" class="btn btn-success"><i class="fa fa-file-excel-o"></i> Export the result</a>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-8 col-sm-12">
+					  <div class="chart-area" style="height:320px;">
+						<canvas id="myAreaChartDetail"></canvas>
+					  </div>
+					</div>
+					<div class="col-md-4 col-sm-12 mt-3 mt-md-0">
+
+					  {% set colors = ['#FF0000', '#E6E0DF', '#807171', '#521010', '#000000', '#B05656' ] %}
+					  <ul class="list-group">
+						{% for it in chart_data_detail %}
+						  <li class="list-group-item d-flex justify-content-between align-items-center">
+							<span>
+							  <span style="display:inline-block;width:12px;height:12px;
+										   margin-right:6px;border-radius:2px;
+										   background:{{ colors[loop.index0 % colors|length] }};"></span>
+							  {{ it.label }}
+							</span>
+							<span class="badge bg-secondary rounded-pill">{{ it.value }}</span>
+						  </li>
+						{% endfor %}
+					  </ul>
+					</div>
+				</div>
+			</div>
+		</div>	
+	</div>
+	<div class="row">
+		<div class="card col-md-6 col-sm-12">
+			<div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+				<h6 class="m-0 font-weight-bold text-primary">Αποστολές που έχουν περάσει από το HUB(Τρέχον status αποστολών)<span class="badge bg-primary ms-2">{{ total_hub }}</span></h6>
+				<a href="{{ exporthub }}" data-toggle="tooltip"  id="btn-export" title="Export Trackings From Hub" class="btn btn-success"><i class="fa fa-file-excel-o"></i> Export the result</a>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-8 col-sm-12">
+						<div class="chart-area" style="height:320px;">
+							<canvas id="myAreaChartHub"></canvas>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-12 mt-3 mt-md-0">
+						{% set colors = ['#28a745', '#17a2b8', '#ffc107', '#fd7e14', '#6f42c1', '#20c997'] %}
+						<ul class="list-group">
+							{% for it in chart_data_hub %}
+								<li class="list-group-item d-flex justify-content-between align-items-center">
+									<span>
+										<span style="display:inline-block;width:12px;height:12px;
+													 margin-right:6px;border-radius:2px;
+													 background:{{ colors[loop.index0 % colors|length] }};"></span>
+										{{ it.label }}
+									</span>
+									<span class="badge bg-secondary rounded-pill "
+								>{{ it.value }}</span>
+								</li>
+							{% endfor %}
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="card col-md-6  col-sm-12">
+			<div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+				<h6 class="m-0 font-weight-bold text-primary">Αποστολές που έχουν περάσει από το GL(35)(Τρέχον status αποστολών)<span class="badge bg-primary ms-2">{{ total_gl }}</span></h6>
+				<a href="{{ exportgl }}" data-toggle="tooltip"  id="btn-export" title="Export Trackings From GL" class="btn btn-success"><i class="fa fa-file-excel-o"></i> Export the result</a>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-8 col-sm-12">
+						<div class="chart-area" style="height:320px;">
+							<canvas id="myAreaChartGL"></canvas>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-12 mt-3 mt-md-0">
+						{% set colors = ['#28a745', '#17a2b8', '#ffc107', '#fd7e14', '#6f42c1', '#20c997'] %}
+						<ul class="list-group">
+							{% for it in chart_data_hub %}
+								<li class="list-group-item d-flex justify-content-between align-items-center">
+									<span>
+										<span style="display:inline-block;width:12px;height:12px;
+													 margin-right:6px;border-radius:2px;
+													 background:{{ colors[loop.index0 % colors|length] }};"></span>
+										{{ it.label }}
+									</span>
+									<span class="badge bg-secondary rounded-pill "
+								>{{ it.value }}</span>
+								</li>
+							{% endfor %}
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>	
+	</div>
+</div>
+<script type="text/javascript">
+//#chosen
+$(document).ready(function () {
+	$('#input_track_status_id_chosen .chosen-search-input').keydown(function(e) {
+		if (e.keyCode == 13) {
+			e.preventDefault();
+			$('#button-filtera').trigger('click');
+		}
+	});
+	//input
+	$('#filter-trackinga input').keydown(function(e) {
+		if (e.keyCode == 13) {
+			e.preventDefault();
+			$('#button-filtera').trigger('click');
+		}
+	});
+	$('#myResetButton').on('click', function() {
+		// Select all form elements inside the specific div and clear their values
+		$('#filter-trackinga').find(':input').val('');
+		$('#filter-trackinga').find('select.chosen-select').trigger('chosen:updated');
+	});
+});
+
+
+$('#button-filtera').on('click', function() {
+	url = '';
+
+	var filter_track_id = $('input[name=\'filter_track_id\']').val();
+
+	if (filter_track_id) {
+		url += '&filter_track_id=' + encodeURIComponent(filter_track_id);
+	}
+	var filter_track_group_id = $('input[name=\'filter_track_group_id\']').val();
+
+	if (filter_track_group_id) {
+		url += '&filter_track_group_id=' + encodeURIComponent(filter_track_group_id);
+	}
+	
+	var filter_customer_id_from = $('select[name=\'filter_customer_id_from\']').val();
+
+	if (filter_customer_id_from) {
+		url += '&filter_customer_id_from=' + encodeURIComponent(filter_customer_id_from);
+	}
+	
+	var filter_customer_id_to = $('select[name=\'filter_customer_id_to\']').val();
+
+	if (filter_customer_id_to) {
+		url += '&filter_customer_id_to=' + encodeURIComponent(filter_customer_id_to);
+	}
+	
+
+	var filter_track_status_id = $('select[name=\'filter_track_status_id\']').val();
+
+	if (filter_track_status_id != '') {
+		url += '&filter_track_status_id=' + encodeURIComponent(filter_track_status_id);
+	}
+	
+	
+	var filter_track_status_id_final = $('select[name=\'filter_track_status_id_final\']').val();
+
+	if (filter_track_status_id_final != '') {
+		url += '&filter_track_status_id_final=' + encodeURIComponent(filter_track_status_id_final);
+	}
+	
+	
+	var filter_track_group_status_id = $('select[name=\'filter_track_group_status_id\']').val();
+
+	if (filter_track_group_status_id != '') {
+		url += '&filter_track_group_status_id=' + encodeURIComponent(filter_track_group_status_id);
+	}
+	
+	var filter_metaforeas_id = $('select[name=\'filter_metaforeas_id\']').val();
+
+	if (filter_metaforeas_id !== '') {
+		url += '&filter_metaforeas_id=' + encodeURIComponent(filter_metaforeas_id);
+	}
+
+
+	var filter_date_added_from = $('input[name=\'filter_date_added_from\']').val();
+
+	if (filter_date_added_from) {
+		url += '&filter_date_added_from=' + encodeURIComponent(filter_date_added_from);
+	}
+	var filter_date_added_to = $('input[name=\'filter_date_added_to\']').val();
+
+	if (filter_date_added_to) {
+		url += '&filter_date_added_to=' + encodeURIComponent(filter_date_added_to);
+	}
+	var filter_date_modified = $('input[name=\'filter_date_modified\']').val();
+
+	if (filter_date_modified) {
+		url += '&filter_date_modified=' + encodeURIComponent(filter_date_modified);
+	}
+
+
+	
+	location = 'index.php?route=tracking/reports' + url;
+});
+</script> 
+
+<script type="text/javascript">
+
+$('input[name^=\'selected\']:first').trigger('change');
+
+</script> 
+<script type="text/javascript">
+$('.chosen-select').chosen();
+$('.date').datetimepicker({
+    language: 'en',
+    pickTime: false
+});
+</script>
+
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function () {
+  const colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796'];
+  const colorsHover = ['#2e59d9', '#17a673', '#2c9faf', '#f4b619', '#d13a2c', '#6c6f7a'];
+
+  var areaCtx = document.getElementById('myAreaChartMaster').getContext('2d');
+  new Chart(areaCtx, {
+    type: 'doughnut',
+    data: {
+      labels: [
+        {% for it in chart_data_master %}"{{ it.label|e('js') }}"{% if not loop.last %}, {% endif %}{% endfor %}
+      ],
+      datasets: [{
+        data: [
+          {% for it in chart_data_master %}{{ it.value }}{% if not loop.last %}, {% endif %}{% endfor %}
+        ],
+        backgroundColor: colors,
+        hoverBackgroundColor: colorsHover,
+        hoverBorderColor: 'rgba(234, 236, 244, 1)'
+      }]
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+});
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function () {
+  const colors = [
+  '#FF0000', // red
+  '#E6E0DF', // light beige
+  '#807171', // gray-brown
+  '#521010', // dark red
+  '#000000', // black
+  '#B05656'  // muted red
+];
+
+const colorsHover = [
+  '#CC0000', // darker red → matches #FF0000
+  '#C8C2C0', // darker beige → matches #E6E0DF
+  '#6B5F5F', // darker gray-brown → matches #807171
+  '#3A0A0A', // deeper dark red → matches #521010
+  '#333333', // dark gray instead of pure black → matches #000000
+  '#8F4444'  // darker muted red → matches #B05656
+];
+  var areaCtx = document.getElementById('myAreaChartDetail').getContext('2d');
+  new Chart(areaCtx, {
+    type: 'doughnut',
+    data: {
+      labels: [
+        {% for it in chart_data_detail %}"{{ it.label|e('js') }}"{% if not loop.last %}, {% endif %}{% endfor %}
+      ],
+      datasets: [{
+        data: [
+          {% for it in chart_data_detail %}{{ it.value }}{% if not loop.last %}, {% endif %}{% endfor %}
+        ],
+        backgroundColor: colors,
+        hoverBackgroundColor: colorsHover,
+        hoverBorderColor: 'rgba(234, 236, 244, 1)'
+      }]
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+});
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    const colors = ['#28a745','#17a2b8','#ffc107','#fd7e14','#6f42c1','#20c997'];
+    const colorsHover = ['#1e7e34','#117a8b','#d39e00','#e36209','#563d7c','#199d76'];
+
+    var ctx = document.getElementById('myAreaChartHub').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                {% for it in chart_data_hub %}"{{ it.label|e('js') }}"{% if not loop.last %}, {% endif %}{% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for it in chart_data_hub %}{{ it.value }}{% if not loop.last %}, {% endif %}{% endfor %}
+                ],
+                backgroundColor: colors,
+                hoverBackgroundColor: colorsHover,
+                hoverBorderColor: 'rgba(234, 236, 244, 1)'
+            }]
+        },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+});
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    const colors = ['#28a745','#17a2b8','#ffc107','#fd7e14','#6f42c1','#20c997'];
+    const colorsHover = ['#1e7e34','#117a8b','#d39e00','#e36209','#563d7c','#199d76'];
+
+    var ctx = document.getElementById('myAreaChartGL').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                {% for it in chart_data_gl %}"{{ it.label|e('js') }}"{% if not loop.last %}, {% endif %}{% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for it in chart_data_gl %}{{ it.value }}{% if not loop.last %}, {% endif %}{% endfor %}
+                ],
+                backgroundColor: colors,
+                hoverBackgroundColor: colorsHover,
+                hoverBorderColor: 'rgba(234, 236, 244, 1)'
+            }]
+        },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+});
+</script>
+{{ footer }} 

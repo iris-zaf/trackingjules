@@ -1,0 +1,76 @@
+{{ header }}{{ column_left }}
+<div class="container-fluid">
+  <div class="row mt-4">
+	  <div class="col-12 d-flex align-items-center">
+		<h3 class="m-2">
+		  <i class="bi bi-list-ul me-2"></i> {{ text_list }}
+		</h3>
+		<div class="d-flex align-items-center gap-2">
+		  <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-success"><i class="bi bi-plus-circle"></i></a>
+		  <button type="button" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger" onclick="confirm('{{ text_confirm }}') ? $('#form-geo-zone').submit() : false;"><i class="bi bi-trash"></i></button>
+		</div>
+	  </div>
+	</div>
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="bi bi-check-circle-fill"></i> {{ success }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-body">
+        <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-geo-zone">
+          <div class="table-responsive">
+            <table class="table table-bordered  table-hover">
+              <thead class="table-warning">
+                <tr>
+                  <td style="width: 1px;" class="text-center"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', this.checked);" /></td>
+                  <td class="text-start">{% if sort == 'name' %}
+                    <a href="{{ sort_name }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">{{ column_name }}</a>
+                    {% else %}
+                    <a href="{{ sort_name }}" class="text-decoration-none text-dark fw-bold">{{ column_name }}</a>
+                    {% endif %}</td>
+                  <td class="text-start">{% if sort == 'description' %}
+                    <a href="{{ sort_description }}" class="{{ order|lower }} text-decoration-none text-dark fw-bold">{{ column_description }}</a>
+                    {% else %}
+                    <a href="{{ sort_description }}" class="text-decoration-none text-dark fw-bold">{{ column_description }}</a>
+                    {% endif %}</td>
+                  <td class="text-end text-decoration-none text-dark fw-bold">{{ column_action }}</td>
+                </tr>
+              </thead>
+              <tbody>
+                {% if geo_zones %}
+                {% for geo_zone in geo_zones %}
+                <tr>
+                  <td class="text-center">{% if geo_zone.geo_zone_id in selected %}
+                    <input type="checkbox" name="selected[]" value="{{ geo_zone.geo_zone_id }}" checked="checked" />
+                    {% else %}
+                    <input type="checkbox" name="selected[]" value="{{ geo_zone.geo_zone_id }}" />
+                    {% endif %}</td>
+                  <td class="text-start">{{ geo_zone.name }}</td>
+                  <td class="text-start">{{ geo_zone.description }}</td>
+                  <td class="text-end"><a href="{{ geo_zone.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                  <td class="text-center" colspan="4">{{ text_no_results }}</td>
+                </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </form>
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{{ footer }}

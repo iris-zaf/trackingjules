@@ -1,0 +1,200 @@
+{{ header }}
+<div id="content-print" class="container-fluid" >
+	<!-- table grid -->	  
+	<div class="container-fluid mt-4 mb-4">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+			{% for breadcrumb in breadcrumbs %}
+				<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+			{% endfor %}
+			</ol>
+		</nav>
+	</div>
+	<div class="col-md-12 col-sm-12">
+	{%if tracking_info is empty %}
+		<h3 class="card-title"><i class="bi bi-truck"></i>4.Δεν βρέθηκε ο αριθμός της Κεντρικής Αποστολής </h3>
+	{%else%}	
+		<h3 class="card-title text-center p-3"> ΠΛΗΡΕΣ ΑΝΑΛΥΣΗ ΑΠΟΣΤΟΛΗΣ <i class="bi bi-truck"></i> #{{ tracking_info.master.track_id_group }} - {{tracking_info.master.track_group_status_name}} / {{tracking_info.master.track_group_status_id}}
+		</h3>			
+				<div class="table-responsive">
+					<table class="table table-sm">
+						<thead class="table-warning">
+							<tr>
+								<th class="table-success text-center">ΣΤΟΙΧΕΙΑ ΚΕΝΤΡΙΚΗΣ ΑΠΟΣΤΟΛΗΣ 
+								</th>
+								
+							</tr>							
+						</thead>					
+						<tbody>
+							<tr>
+								<td>
+									
+									<table >
+										<tr>
+											<td >ΗΜΕΡΟΜΗΝΙΑ</td>
+											<td>{{tracking_info.master.date_added}}</td>
+										</tr>
+										<tr>
+											<td>ΜΕΤΑΦΟΡΑ ΑΠΟ</td>
+											<td>{{tracking_info.master.customer_from}}</td>
+										</tr>
+										<tr>
+											<td>ΥΠΕΥΘΥΝΟΣ</td><td>{{tracking_info.master.ypeuthinos_name}}</td>
+										</tr>
+										<tr>
+											<td>IP ADDRESS</td>
+											<td>{{tracking_info.master.ip_address}}</td>
+										</tr>
+										
+										<tr>
+											<td>ΜΕΤΑΦΟΡΙΚΗ ΕΤΑΙΡΙΑ</td>
+											<td>{{tracking_info.master.metaforeas_name}}</td>
+										</tr>
+										<tr>
+											<td>ΣΧΟΛΙΑ</td>
+											<td>{{tracking_info.master.sxolia}}</td>
+										</tr>
+										<tr>
+											<td>ΥΠΟΓΡΑΦΗ</td>
+											<td><img src="{{tracking_info.master.digital_signature}}" style="width:100px"  /></td>
+										</tr>
+									</table>
+										
+								
+									
+									
+
+									{% if master_trans is not empty %}
+									<table class="table table-sm">
+										<thead>
+											<tr class="table-success">
+												
+												
+												<th style="width:1000px" >Status Αποστολής</th>
+												<th >Πελάτης / Χρήστης</th>	
+												<th>Ημερομηνία Αλλαγής</th>
+												<th>Id Κίνησης</th>												
+																					
+											</tr>
+										</thead>
+										
+										<tbody>
+											{% for master in master_trans %}
+												<tr>
+													
+													<td>
+														{% if master.barcode_scan %}
+															<table class="table table-striped table-sm">
+																<tr>
+																	
+																	<td>{{ master.track_group_status_name }}.{{ master.track_group_status_id }} |<span class="small">
+																	Από Barcode:
+																	<span class="btn btn-sm btn-link" id="reply_click{{ master.barcode_scan }}"
+																	onclick="$('html, body').animate({scrollTop: $('#{{ master.barcode_scan }}').offset().top}, 100);$('#{{ master.barcode_scan }}').css('color','white');$('#{{ master.barcode_scan }}').css('background-color','green');">{{ master.barcode_scan }}</span>.{{ master.detail_trans_id }}.{{ master.detail_track_status_name }}[{{master.track_status_id}}]
+																	</td>
+																</tr>
+																
+																
+															</table>
+														
+														{% else %}
+															<table>
+																<tr>
+																	
+																	<td>{{ master.track_group_status_name }}</td>
+																</tr>
+																
+																
+																
+															</table>
+														{% endif %}
+													</td>
+													<td>{{ master.customer_from }} </br> {{ master.ip_address }}</td>	
+													<td>{{ master.date_added }}</td>
+													<td>{{ master.master_trans_id }}</td>
+																					
+												</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+								{% endif %}
+									
+								</td>
+								
+							</tr>
+								<th class="table-warning text-center">ΑΝΑΛΥΤΙΚΕΣ ΚΙΝΗΣΕΙΣ ΔΕΛΤΙΩΝ #{{tracking_info.master.track_id_group}} 
+								{{tracking_info.master.track_group_status_name}} | {{tracking_info.master.track_group_status_id}}
+								</th>
+								
+							<tr>
+								
+							</tr>
+							<tr>
+								<td>
+									<table class="table table-sm">
+										<thead>
+											<tr>
+												<th>Track Id</th>
+												<th>Barcode</th>
+												<th>ΠΛ1</th>
+												<th>Προς</th>
+												<th>Courier Voucher</th>
+												<th >Status Δελτίου</th>
+												<th >Ανάλυση Κινήσεων</th>
+											</tr>
+										</thead>
+										<tbody>
+										{% for detail in tracking_info.details %}
+											{% if  detail.topshop_pl1 != detail.barcode_scan %}
+											<tr>
+												<td>{{ detail.track_id }}</td>
+												<td id="{{ detail.barcode_scan }}">{{ detail.barcode_scan }}</td>
+												<td>{{ detail.topshop_pl1 }}</td>
+												<td>{{ detail.customer_to }}</td>
+												<td><a href="{{ detail.voucher_url }}" target="_blank">{{ detail.voucher_courier }}</a></td>								
+												<td>{{ detail.track_status_name }}[{{ detail.track_status_id }} ]</td>
+												<td style="width:1000px">               
+													<table class="table table-striped table-sm">
+														<thead class="table-warning">
+															<tr>
+																
+																<th>Status</th>
+																<th>Χρήστης</th>
+																
+																<th>Ημερομηνία</th>
+																<th>Id Κίνησης</th>
+															</tr>
+														</thead>
+														<tbody>
+														{% if detail.trans is not empty %}
+															{% for details in detail.trans %}
+																<tr>
+																	
+																	<td>{{ details.track_status_name }} [{{ details.track_status_id }}]</td>
+																	<td>{{ details.customer_added }}</td>
+																	
+																	<td>{{ details.date_added }}</td>
+																	<td>{{ details.detail_trans_id }}</td>
+																</tr>
+															{% endfor %}
+															 {% else %}
+																<tr>καμία καταχώρηση</tr>
+														{% endif %}
+														</tbody>
+													</table>               
+												</td>
+											</tr>
+											{%endif%}
+										{% endfor %}
+										</tbody>
+									</table>
+								</td>
+							</tr>
+						</tbody>		
+					</table>
+				</div>		
+	
+		{%endif%}
+	</div>
+ </div>
+ {{ footer }}

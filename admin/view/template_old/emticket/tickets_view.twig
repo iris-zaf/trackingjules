@@ -1,0 +1,556 @@
+{{ header }}
+<link href="view/stylesheet/emdata/colorpicker/dist/css/bootstrap-colorpicker.min.css" rel="stylesheet">
+<style>
+.page-header h1{
+	margin-left:10px;
+}
+.emlogo{
+	margin-top: -22px;
+    margin-left: -20px;
+    float: left;
+}
+
+.panel-heading a:after {
+    /* symbol for "opening" panels */
+    font-family: 'fontawesome';  /* essential for enabling glyphicon */
+    content: "\f077";    /* adjust as needed, taken from bootstrap.css */
+    float: right;        /* adjust as needed */
+    color: #fff;         /* adjust as needed */
+}
+.panel-heading a.collapsed:after {
+    /* symbol for "collapsed" panels */
+    content: "\f078";    /* adjust as needed, taken from bootstrap.css */
+}
+.panel-warning .panel-heading a:after {
+	color:#000;
+}
+.msgdate{
+	float:right;
+	font-size:12px;
+	padding:5px;
+	margin-right:10px;
+}
+.msgdate i{
+	font-size:16px;
+}
+.mainques{
+	border: 2px solid #d4d4d4;
+    padding: 18px 0px;
+	margin-bottom:10px;
+}
+.replymessage{
+	margin-right:10px;
+}
+.sg-icon-verified{
+	color:green;
+	font-size:21px;
+	color:#fff;	
+
+}
+.sg-icon-unverified{
+	color:#fff;	
+	font-size:21px;
+}
+.emreply-panel p {
+    font-size: 12px;
+    font-weight: bold;
+    padding-top: 0px;
+    margin-bottom: 0px;
+}
+.emreply-panel .fa {
+    font-size: 2.2em;
+    margin-right: 10px;
+    color: #000;
+    float: left;
+}
+.emreply-panel {
+    border: 0px solid #85bf56;
+    border-radius: 50px;
+    font-size: 16px;
+    color: #000;
+    /* font-weight: 600; */
+    /* margin-top: 10px; */
+}
+.panel-warning>.panel-heading {
+    color: #000;
+    background-color: #ebebeb;
+    border-color: #ebebeb;
+}
+.panel-warning{
+	border-color: #ebebeb;
+}
+.panel-info > .panel-heading{
+	background-color:#e1f1ff;
+	color:#000;	
+}
+.panel-info-top > .panel-heading{
+	background-color:#293141;
+	color:#fff;	
+}
+.panel-info{
+	border-color:#e1f1ff;
+}
+.emticket-panel-info .panel-heading > span{
+	color:#000;
+}
+.form-group + .form-group {
+	border-top:0;
+}
+</style>
+{{ column_left }}
+<div id="content" class="em-con">
+	<div class="page-header empage-header">
+		<div class="container-fluid">
+		
+			<div class="pull-right">       
+				<a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="bi bi-reply-all"></i></a>
+			</div>
+			<h1>{{ heading_title }}</h1>
+			<ul class="breadcrumb">
+				{% for breadcrumb in breadcrumbs %}
+				<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+				{% endfor %}
+			</ul>
+		</div>
+	</div>
+	{{ commonhead }}
+	<div class="container-fluid">
+		<div class="row">
+	
+			<div class="col-sm-6">
+			
+				<div class="panel-group">
+					<div class="panel panel-info panel-info-top">
+						<div class="panel-heading">
+							<h4 class="panel-title">
+								<a data-bs-toggle="collapse" href="#collapse1{{ ticket_id }}">{{ entry_ticket_info }} </a>
+							</h4>
+						</div>
+						<div id="collapse1{{ ticket_id }}" class="panel-collapse collapse in">
+							<table class="table table-bordered table-striped">
+								<tr>
+									<td>{{ entry_ticket_id }}</td>
+									<td><b>#{{ ticket_id }}</b>
+									{% if customer_id == "" %}
+										<img src="view/image/verify.svg" height="36" style="float:right;" title="Verified (Submission by Customer)" onerror="this.onerror=null; this.src='view/image/verify.svg'">
+									{% else %}
+										<img src="view/image/not_verify.svg" height="36" style="float:right;" title="Not verified (Customer not Logged In while submitting ticket)" onerror="this.onerror=null; this.src='view/image/not_verify.svg'">
+									{% endif %}
+									</td>
+								</tr>
+								<tr>
+									<td>Status</td>
+									<td><b style="font-size:17px;">{{ ticket_status }}</b></td>
+								</tr>
+								<tr>
+									<td>{{ entry_priority }}</td>
+									<td><b style="font-size:17px;">{{ priority }}</b></td>
+								</tr>
+								<tr>
+									<td>{{ entry_subject }}</td>
+									<td><b>{{ subject }}</b></td>
+								</tr>
+								<tr>
+									<td>{{ entry_baros }}</td>
+									<td><strong>
+										{% if baros == 1 %}
+											ΝΑΙ
+										{% else %}
+											ΟΧΙ
+										{% endif %}</strong>
+									</td>
+								</tr>
+								
+								<tr>
+									<td>ΑΠΟ</td>
+									<td><b>{{ department_from_allo ? department_from_allo : department_from }}</b></td>
+								</tr>
+								<tr>
+									<td>ΠΡΟΣ</td>
+									<td><b>{{ department_to_allo ? department_to_allo : department_to }}</b></td>
+								</tr>						
+								<tr>
+									<td>{{ text_submitted }}</td>
+									<td><b>{{ date_added }}</b></td>
+								</tr>
+								<tr>
+									<td>{{ entry_date_deadline }}</td>
+									<td><b>{{ date_deadline }}</b></td>
+								</tr>
+								<tr>
+									<td>{{ entry_date_ektelesi }}</td>
+									<td><b>{{ date_ektelesi }}</b></td>
+								</tr>
+								<tr>
+									<td>{{ entry_dromologisi }}</td>
+									<td><b>{{ dromologisi_allo ? dromologisi_allo : dromologisi }}</b></td>
+								</tr>
+								<tr>
+									<td>{{ entry_kostos }}</td>
+									<td><b>{{ kostos }} &euro;</b></td>
+								</tr>																
+							</table>
+						</div>
+					</div>
+				</div>
+			
+			</div>
+		
+			<div class="col-sm-6">		
+		
+				<div class="panel-group">
+				  <div class="panel panel-info panel-info-top">
+					<div class="panel-heading">
+					  <h4 class="panel-title">
+						<a data-bs-toggle="collapse" href="#collapse2">{{ entry_client_info }}</a>
+					  </h4>
+					</div>
+					<div id="collapse2" class="panel-collapse collapse in">
+					  <ul class="list-group">
+						<li class="list-group-item">{{ entry_name }}:  <p><b style="font-size:14px;">{{ firstname }}</b></p></li>
+						<li class="list-group-item">{{ entry_email }}: <p> <b style="font-size:14px;">{{ email }}</b></p></li>
+						<li class="list-group-item">{{ entry_ip }}: <p> <b style="font-size:14px;">{{ ip }}</b></p></li>
+						<li class="list-group-item"> <p><i class="fa fa-user" style="font-size:22px;"></i> {{ entry_registered_customer }}: 
+							{% if customer_registered==1 %}
+								<span title='Verified'><i class='fa fa-check-circle sg-icon-verified'></i><b style="font-size:14px;">Registered Customer</b></span>
+							{% else %}	
+								<b style="font-size:14px;">Guest Customer</b>
+							{% endif %}
+						</li>	
+					  </ul>				 
+					</div>
+				  </div>
+				</div>			
+		
+			</div>	
+		</div>	
+	
+		{% set error_var = 0 %}
+
+		{% if error_warning or error_message or error_dromologisi or error_date_ektelesi or error_ticket_status %}
+			{%	set error_var = 1 %}
+		{% endif %}
+	
+	
+	
+		<div class="container-fluid">
+		
+			{% if error_warning %}
+				<div class="alert alert-danger"><i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+					<button type="button" class="close" data-dismiss="alert">&times;</button>
+				</div>
+			{% endif %}
+			<div class="row">
+				<div class="col-sm-12">	
+
+					<div class="panel-group" style="margin-top:40px;margin-bottom:35px;">
+						<div class="panel panel-warning">
+							<div class="panel-heading">
+								<h4 class="panel-title">
+								<a data-bs-toggle="collapse" href="#replyform" class="btn-link" style="color:blue"><i class="bi bi-plus-circle"></i> Νέα Απάντηση στο Αίτημα <b>#{{ ticket_id }}</b></a>
+								</h4>
+							</div>
+							<div id="replyform" class="panel-collapse collapse {% if error_var %} in {% endif %}">
+								<div class="container-fluid">
+									<div class="row">
+										<form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-tickets" class="form-vertical">
+											<fieldset>										
+												<div class="col-md-6">
+													<div class="form-group" style="padding-top:40px;border:none;">
+														<label class="col-sm-4 control-label" for="input-dromologisi">
+															<span data-bs-toggle="tooltip" title="" data-original-title="Επιλογή ποιος θα τα μεταφέρει.">{{ entry_dromologisi }}
+															</span>
+														</label>
+														<div class="col-sm-8">
+															<select name="dromologisi" id="input-dromologisi" class="form-control" onchange="toggleCustomDepartmentField(this)" >
+																{% for key, option in dromologisi_array %}
+																	<option value="{{ key }}" {% if fdromologisi == key %} selected {% endif %}>{{ option }}</option>
+																{% endfor %}
+															</select>							 
+															{% if error_dromologisi %}
+																<div class="text-danger">{{ error_dromologisi }}</div>
+															{% endif %}
+														</div>
+														
+														
+													</div>
+													
+													<div id="custom-dromologisi_allo" class="form-group" style="padding-top:40px;display:none;border:none;">
+														
+														<label class="col-sm-4 control-label" for="input-dromologisi_allo">{{ entry_dromologisi_allo }}</label>
+														<div class="col-sm-8">
+														  
+															<input type="text" name="dromologisi_allo" id="input-dromologisi_allo" class="form-control" placeholder="Δρομολόγηση Custom "  value="{{ fdromologisi_allo }}"/>
+														
+														</div>
+														
+														
+													</div>
+
+													<div class="form-group" style="padding-top:40px;border:none;">			
+														<label class="col-sm-4 control-label" for="input-date_ektelesi"><span data-bs-toggle="tooltip" title="" data-original-title="Επιλογή ημερομηνίας παραλαβής από οδηγό.">{{ entry_date_ektelesi }}
+															</span>
+														</label>
+														<div class="col-sm-8">
+															<input type="datetime-local" name="date_ektelesi" id="input-date_ektelesi" class="form-control" value="{{ fdate_ektelesi }}" data-date-format="DD-MM-YYYY H:mm:s" />
+						
+															{% if error_date_ektelesi %}
+																<div class="text-danger">{{ error_date_ektelesi }}</div>
+															{% endif %}
+																
+														</div>
+													</div>
+													
+														<div class="form-group" style="padding-top:40px;border:none;">
+															
+																<label class="col-sm-4 control-label" for="input-ticket_status"><span data-bs-toggle="tooltip" title="" data-original-title="Επιλογή status.">{{ entry_ticket_status }}
+																</span>
+																</label>
+																<div class="col-sm-8">										
+																<select name="ticket_status" id="input-ticket-status" class="form-control">	
+																
+																	{% for statuse in statuss %}
+																	<option value="{{ statuse.id }}" {% if fticket_status==statuse.id %} selected {% endif %} >{{ statuse.name }}</option>
+																	{% endfor %}
+																	
+																</select>
+																{% if error_ticket_status %}
+																	<div class="text-danger">{{ error_ticket_status }}</div>
+																{% endif %}
+															</div>
+														</div>
+												
+														{# <div class="form-group ">					
+																<label class="col-sm-4 control-label" for="input-priority"><span data-bs-toggle="tooltip" title="" data-original-title="Επιλογή προτεραιότητας.">{{ entry_priority }}
+																</span>
+																</label>
+																<div class="col-sm-8">									
+																<select name="priority" id="input-priority" class="form-control">
+																	{% for priorityy in prioritys %}
+																	<option value="{{ priorityy.priority_id }}" {% if fpriority==priorityy.priority_id %} selected {% endif %} >{{ priorityy.name }}</option>
+																	{% endfor %}
+																</select>
+															</div>
+														</div> #}
+														<div class="form-group border-0" style="padding-top:40px;" >					
+																<label class="col-sm-4 control-label" for="input-kostos"><span data-bs-toggle="tooltip" title="" data-original-title="Κόστος">{{ entry_kostos }}
+																</span>
+																</label>
+																<div class="col-sm-8">								
+																<input type="text" name="kostos" id="input-kostos" class="form-control" value="{{ fkostos }}" />
+																
+															</div>
+														</div>
+														{# den paizei to email
+														<div class="form-group" style="padding-top:40px;margin-bottom:30px;">
+															<label class="col-sm-4 control-label" for="input-attachment"><span data-bs-toggle="tooltip" title="" 		data-original-title="Επισύναψη αρχείου">{{ entry_attachment }}
+															</span>
+															</label>															
+																<div class="col-sm-8">
+																		{% for rattachment in rattachments %}	
+																		<div><i class="bi bi-dash-circle"></i> {{ rattachment.name }}<input type="hidden" name="attachments[]" value="{{ rattachment.code }}" /></div>															
+																		{% endfor %}
+
+																	<button type="button" id="emfile-upload" data-loading-text="{{ text_loading }}" class="btn btn-default"><i class="fa fa-upload"></i> {{ button_upload }}</button>
+																
+																</div>
+														</div>
+														#}
+
+												</div>
+												
+												<div class="col-md-6">					
+													<div class="form-groupg col-md-12">
+														<!--- copy paste from frontend -->
+														<div class="form-group">						
+															
+															<label>Σχόλια</label>
+															<textarea name="message" id="input-message" class="form-control" rows="8" value="{{ messager }}"/>{{ messager }}</textarea>
+															{% if error_message %}
+																<div class="text-danger">{{ error_message }}</div>
+															{% endif %}
+ 
+														</div>
+													</div>
+													<div class="form-group">
+													  <label for="extra_recipients">Επιπλέον Παραλήπτες (χωρισμένα με κόμμα)</label>
+													  <input type="text" name="extra_recipients" id="extra_recipients" class="form-control" placeholder="π.χ. user1@example.com, user2@example.com">
+													</div>													
+												</div>	
+											
+											</fieldset>
+											<input type="hidden" name="email" value="{{ email }}">
+											<div class="form-group required text-center">
+												<button type="submit" form="form-tickets" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="bi bi-reply-all"></i> {{ button_submit }}</button>
+											</div>	
+										</form>
+									</div>	
+								</div>
+							</div>
+						</div>
+					</div>
+					{% for reply in replies %}				
+				
+						{% if reply.user_identity==2 %}
+							{% set almsg = "warning" %}				
+						{% else %}
+							{% set almsg = "info" %}	
+						{% endif %}
+			
+						<div class="panel-group">						
+							<div class="panel panel-{{ almsg }}  emticket-panel-info">
+								<div class="panel-heading">					  
+									{% if reply.user_identity==2 %}
+										<span class="pull-right">{{ reply.date_added }}</span>
+										<div class="emreply-panel" style="">
+											<i class="fa fa-user"></i>
+											Admin
+											<p style="color:#000;"> {{ department }}Απάντηση #{{ reply.reply_id }}</p>
+											
+										</div>
+									{% else %}
+										<span class="pull-right">{{ reply.date_added }}</span>
+										<div class="emreply-panel" style="">
+											<i class="fa fa-user"></i>
+											{{ firstname }}
+											<p style="color:#000;"> {{ text_client }}</p>
+										</div>
+									{% endif %}
+								</div>
+								<div class="panel-body">
+									<p style="color:#000;"> {{ reply.dromologisi }} {{ reply.dromologisi_allo}}</p>
+									<p style="color:#000;"> {{ reply.ticket_status }}</p>
+									<p style="color:#000;"> {{ reply.date_ektelesi }}</p>
+									{% if reply.extra_recipients  %}
+										<p style="color:#000;font-weight:bold;">Προωθήθηκε στα email: {{ reply.extra_recipients }}</p>
+									{% endif %}
+									{% for attachs in reply.reply_attachs %}	
+										<p style="text-align:right;"><a href="{{ attachs.download }}"><i class="fa fa-download"></i> {{ attachs.name }}</a></p>									
+									{% endfor %}
+									{{ reply.message }}
+								</div>
+							</div>			  
+						</div>
+					{% endfor %}	
+				<!-- <div class="row mainques">
+						<div class="col-sm-2 text-center">
+							<img src="{{ customer_image }}" alt="Enquiry" title="Customer" class="">
+							<div style="border:0px solid #85bf56; border-radius:50px; height:25px;padding: 4px 19px; line-height:1; font-size:14px; color:cadetblue; font-weight:600;margin-top:10px;">{{ firstname }}:</div>
+						</div>
+						<div class="col-sm-10">
+						<span class="msgdate label label-primary"><i class="fa fa-clock-o" aria-hidden="true"></i> {{ mdate_added }}</span><br><br>
+							<div class="alert alert-success replymessage">
+								{{ message }}
+								{% for attachment in attachments %}
+									<p><a href="{{ attachment['download'] }}"><i class="fa fa-download"></i> {{ attachment['name'] }}</a></p>
+								
+								{% endfor %}	
+							</div>
+						</div>
+					</div>	-->			
+					
+					<div class="panel-group">						
+						<div class="panel panel-info emticket-panel-info">
+							<div class="panel-heading">						
+								<span class="pull-right">{{ mdate_added }}</span>
+								<div class="emreply-panel" style="">
+								
+									<i class="fa fa-user"></i>
+									<span>{{ firstname }} </span>
+									<p style="color:#000;">{{ text_client }}</p>
+								</div>
+							</div>			  
+							<div class="panel-body">
+								{{ message }}
+							
+								{% for attachment in attachments %}
+									<p style="text-align:right;"><a href="{{ attachment.download }}"><i class="fa fa-download"></i> {{ attachment.name }}</a></p>				
+								{% endfor %}				
+								
+							</div>
+						</div>			  
+					</div>
+				</div>
+			</div>
+			
+		</div>
+		
+	</div>	
+</div>
+<script type="text/javascript"><!--
+$('button[id^=\'emfile-upload\']').on('click', function() {
+	var node = this;
+
+	$('#form-upload').remove();
+
+	$('body').prepend('<form enctype="multipart/form-data" id="form-upload" style="display: none;"><input type="file" name="file" /></form>');
+
+	$('#form-upload input[name=\'file\']').trigger('click');
+
+	if (typeof timer != 'undefined') {
+    	clearInterval(timer);
+	}
+
+	timer = setInterval(function() {
+		if ($('#form-upload input[name=\'file\']').val() != '') {
+			clearInterval(timer);
+
+			$.ajax({
+				url: 'index.php?route=emticket/emticketview/upload&user_token={{ user_token }}',
+				type: 'post',
+				dataType: 'json',
+				data: new FormData($('#form-upload')[0]),
+				cache: false,
+				contentType: false,
+				processData: false,
+				beforeSend: function() {
+					$(node).button('loading');
+				},
+				complete: function() {
+					$(node).button('reset');
+				},
+				success: function(json) {
+					$(node).parent().find('.text-danger').remove();
+
+					if (json['error']) {
+						$(node).parent().find('input').after('<div class="text-danger">' + json['error'] + '</div>');
+					}
+
+					if (json['success']) {
+						 $('#emattachs').append('<div><i class="bi bi-dash-circle"></i> ' + json['filename'] + '<input type="hidden" name="attachments[]" value="' + json['code'] + '" /></div>');
+						alert(json['success']);
+
+						
+					}
+				},
+				error: function(xhr, ajaxOptions, thrownError) {
+					alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+				}
+			});
+		}
+	}, 500);
+});
+
+$('#emattachs').delegate('.fa-minus-circle', 'click', function () {
+	$(this).parent().remove();
+});
+//--></script>
+<script>
+    function toggleCustomDepartmentField(select) {
+        const alloInputGroup = document.getElementById('custom-dromologisi_allo');
+        
+        // Show hidden input when 'Allo' is selected, otherwise hide it
+        if (select.value === '3') {
+            alloInputGroup.style.display = 'block';
+        } else {
+            alloInputGroup.style.display = 'none';
+        }
+    }
+
+    // Check current selection on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        toggleCustomDepartmentField(document.getElementById('input-dromologisi'));
+    });
+</script>
+
+{{ footer }}

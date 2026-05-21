@@ -1,0 +1,22 @@
+#captureSignature {
+width: 100%;
+max-width: 400px;
+height:220px;
+border: 1px solid #ccc;
+background: #fff;
+}
+
+.border-success {
+border-color: #28a745 !important;
+transition: border-color 0.3s ease;
+}
+
+.doctrn-error {
+display: block;
+margin-top: 0.25rem;
+}
+
+.customer-readonly {
+background-color: #e9ecef;
+cursor: not-allowed;
+}

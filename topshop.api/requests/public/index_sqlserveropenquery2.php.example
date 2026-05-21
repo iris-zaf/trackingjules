@@ -1,0 +1,119 @@
+<?php
+#http://localhost/laravel_db_sqlserver_starter/public/index_sqlserveropenquery.php
+require __DIR__ . '/../vendor/autoload.php';
+use Illuminate\Database\Capsule\Manager as Capsule;
+
+$configs = require __DIR__ . '/../config/database.php';
+$dbType = 'sqlserver_openquery';
+
+$capsule = new Capsule;
+$capsule->addConnection($configs[$dbType], $dbType);
+$capsule->setAsGlobal();
+$capsule->bootEloquent();
+
+/*$sql = "
+    SELECT * 
+    FROM OPENQUERY(WMS, 
+      'SELECT DocumentNo, Undef4 FROM Inbounds WHERE DocumentNo = ''1142656''')
+";*/
+$sql = <<<SQL
+SELECT
+  *
+FROM
+  [PIKSERV2].[ts_zakcret_ae].[dbo].doctrn dtr
+  INNER JOIN [PIKSERV2].[ts_zakcret_ae].[dbo].doctrnplus dtp ON dtp.trndocid = dtr.id
+  INNER JOIN [PIKSERV2].[ts_zakcret_ae].[dbo].itemtrn itr ON itr.trndocid = dtr.id
+  LEFT JOIN (SELECT * FROM OPENQUERY (WMS, 'SELECT Inb1.DocumentNo as DocumentNo, 
+  Ibd.InbDetId AS "Α/Α", RTRIM(Itm1.undef7) as Itemid_Topshop, Itm1.ItemCode AS "Κωδικός-Είδος", 
+  Itm1.Descr1 AS "Περιγραφή 1-Είδος", Itm1_Var1.VariationCode AS variationcode, 
+  Itm1_Var1.Descr1 AS "Περιγραφή 1-Variation", Sst1.StockStatusCode AS "Κωδικός-Κατάσταση",
+   Sst1.Descr1 AS "Περιγραφή 1-Κατάσταση", 
+   Ibd.TotalQty AS "Ποσ. LU1", Ibd.AnalQty AS "Αναλυμένα LU1", 
+   Ibd.Undef4 AS "Οριζόμενο 4", Itm1.Lu1Barcode AS "LU1 BarCode-Είδος" ,
+   SUBSTR(Itm1_Var1.VariationCode, 1, INSTR(Itm1_Var1.VariationCode, ''/'') - 1) AS vcolor, 
+   RTRIM(SUBSTR(Itm1_Var1.VariationCode, INSTR(Itm1_Var1.VariationCode, ''/'', -1) + 1)) AS vsize 
+   FROM InbDets Ibd 
+   LEFT JOIN Inbounds Inb1 ON Ibd.OwnerId = Inb1.OwnerId AND Ibd.InboundId = Inb1.InboundId 
+   LEFT JOIN Items Itm1 ON Ibd.OwnerId = Itm1.OwnerId AND Ibd.ItemId = Itm1.ItemId 
+   LEFT JOIN StockStatus Sst1 ON Ibd.StockStatusId = Sst1.StockStatusId 
+   LEFT JOIN Variations Itm1_Var1 ON Itm1.OwnerId = Itm1_Var1.OwnerId AND Itm1.VariationId = Itm1_Var1.VariationId 
+   WHERE 1=1 AND Inb1.DocumentNo = ''1142656''')) AS wms ON wms.Itemid_Topshop = itr.itemid
+  AND wms.DocumentNo COLLATE Greek_CI_AS = CAST (itr.trndocid AS NVARCHAR) COLLATE Greek_CI_AS
+  AND RTRIM(wms.DocumentNo) = RTRIM(CAST (itr.trndocid AS NVARCHAR))
+  AND wms.vcolor COLLATE Greek_CI_AS = CAST (itr.colorcode AS NVARCHAR) COLLATE Greek_CI_AS
+  AND wms.vsize COLLATE Greek_CI_AS = CAST (itr.SizeCodeID AS NVARCHAR) COLLATE Greek_CI_AS
+WHERE
+  dtr.docdate>= '20250101'
+  AND itr.id> 0
+  AND itr.trndocid= 1142656
+  AND dtp.whlcodeidto IN (78)
+SQL;
+	
+	
+	
+try {
+    $data = $capsule->connection($dbType)->select($sql);
+   // echo '<pre>'; print_r($data);
+} catch (Exception $e) {
+    echo '<pre style=\"color:red\">SQL Error: ' . $e->getMessage() . '</pre>';
+}
+
+//		exit;
+	
+		
+		
+
+//var_dump($capsule);exit;
+// CRUD logic via action
+$action = $_GET['action'] ?? 'view';
+
+switch ($action) {
+    case 'insert':
+       // Capsule::table('ItemBarcode')->insert([
+       //     'itemid' => 999999,
+        //    'sizeid' => 76,
+        //    'colorcode' => 18
+       // ]);
+        echo "✅ Inserted test row.";
+        break;
+
+    case 'update':
+        //Capsule::table('ItemBarcode')->where('itemid', 999999)->update([
+         //   'colorcode' => 99
+      //  ]);
+        echo "✅ Updated row.";
+        break;
+
+    case 'delete':
+        //Capsule::table('ItemBarcode')->where('itemid', 999999)->delete();
+        echo "🗑️ Deleted row.";
+        break;
+
+    case 'view':
+    default:
+        //$data = Capsule::table('ItemBarcode')->limit(100)->get();
+		
+		
+        echo "<link rel='stylesheet' href='https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css' />";
+        echo "<script src='https://code.jquery.com/jquery-3.6.0.min.js'></script>";
+        echo "<script src='https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js'></script>";
+
+        echo "<h2>$dbType: ItemBarcode</h2>";
+        echo "<table id='tbl' class='display'><thead><tr>";
+        if (count($data)) foreach ($data[0] as $k => $v) echo "<th>$k</th>";
+        echo "</tr></thead><tbody>";
+        foreach ($data as $row) {
+            echo "<tr>";
+            foreach ($row as $v) echo "<td>" . htmlspecialchars($v) . "</td>";
+            echo "</tr>";
+        }
+        echo "</tbody></table>";
+        echo "<script>$(document).ready(() => $('#tbl').DataTable());</script>";
+        break;
+}
+?>
+<hr>
+<a href='?db=sqlserver'>View</a> |
+<a href='?db=sqlserver&action=insert'>Insert</a> |
+<a href='?db=sqlserver&action=update'>Update</a> |
+<a href='?db=sqlserver&action=delete'>Delete</a>

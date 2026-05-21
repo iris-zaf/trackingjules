@@ -1,0 +1,438 @@
+{{ header }}
+<style>
+.page-header h1{
+	margin-left:10px;
+}
+.emlogo{
+	margin-top: -22px;
+    margin-left: -20px;
+    float: left;
+}
+</style>
+{{ column_left }}
+<div id="content" class="em-con">
+  <div class="page-header empage-header">
+    <div class="container-fluid">
+		
+       <div class="pull-right">
+		
+		
+		
+		<a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i></a>
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger" onclick="confirm('{{ text_confirm }}') ? $('#form-ticket').submit() : false;"><i class="fa fa-trash-o"></i></button>
+		
+		<a href="{{ button_excel_link }}" target="_blank" class="btn btn-info m-2">Excel</a>
+		
+		
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+		{% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+	
+  </div>
+     {{ commonhead }}
+  <div class="container-fluid">
+   {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+   {% if success %}
+    <div class="alert alert-success"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-list"></i> {{ text_list }}</h3>
+      </div>
+	  
+      <div class="panel-body">
+	    
+		<div class="well">
+          <div class="row">
+		  
+            <div class="col-sm-3">
+			
+              <div class="form-group">
+                <label class="control-label" for="input-ticket-id">{{ entry_ticket_id }}</label>
+                <input type="text" name="filter_ticket_id" value="{{ filter_ticket_id }}" placeholder="{{ entry_ticket_id }}" id="input-ticket-id" class="form-control" />
+              </div>		  
+            </div>
+		   <div class="col-sm-3">
+			
+              <div class="form-group">
+                <label class="control-label" for="input-email">{{ entry_email }}</label>
+                <input type="text" name="filter_email" value="{{ filter_email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control" />
+              </div>		  
+            </div>
+			
+			<div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="input-dromologisi">{{ entry_dromologisi }}</label>
+				<select name="filter_dromologisi" id="input-filter_dromologisi" class="form-control" >
+				{% for key, option in dromologisi_array %}
+					<option value="{{ key }}" {% if dromologisi == key %} selected {% endif %}>{{ option }}</option>
+				{% endfor %}
+				</select>             			
+              </div>			  
+            </div>
+			<div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="input-department_from">{{ entry_department_from }}</label>
+				<select name="filter_department_from" id="input-filter_department_from" class="form-control" >
+				{% for key, option in department_array %}
+					<option value="{{ key }}" {% if department == key %} selected {% endif %}>{{ option }}</option>
+				{% endfor %}
+				</select>			            			
+              </div>			  
+            </div>
+			<div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="input-department_to">{{ entry_department_to }}</label>
+				<select name="filter_department_to" id="input-filter_department_to" class="form-control" >
+				{% for key, option in department_array %}
+					<option value="{{ key }}" {% if department == key %} selected {% endif %}>{{ option }}</option>
+				{% endfor %}
+				</select>             			
+              </div>			  
+            </div>
+			
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="input-priority">{{ entry_priority }}</label>
+				<select name="filter_priority" id="input-filter-priority" class="form-control">
+                  <option value="*"></option>                 
+                
+					 {% for priorit in prioritys %}
+						{% if filter_priority and filter_priority==priorit.priority_id  %}
+							<option value="{{ priorit.priority_id }}" selected="selected">{{ priorit.name }}</option>
+						{% else %}
+							<option value="{{ priorit.priority_id }}">{{ priorit.name }}</option>
+						{% endif %}
+				  {% endfor %}
+                </select>
+               			
+              </div>
+			  
+            </div>
+		  
+            <div class="col-sm-3">
+              <div class="form-group">			
+                <label class="control-label" for="input-ticket-status">{{ entry_ticket_status }}</label>
+				<select name="filter_ticket_status" id="input-ticket-status" class="form-control">
+				  <option value="*"></option>
+				  {% for statu in statuss %}
+					{% if filter_ticket_status and filter_ticket_status==statu.id %}
+						<option value="{{ statu.id }}" selected="selected">{{ statu.name }}</option>
+					{% else %}
+					<option value="{{ statu.id }}">{{ statu.name }}</option>
+					{% endif %}
+				  {% endfor %}
+				</select>                
+              </div>
+			  
+            </div>
+
+			<div class="col-sm-3">
+			              
+              <div class="form-group">
+                <label class="control-label" for="input-date_ektelesi_apo">Ημερομηνία Εκτέλεσης Από</label>
+                <div class="input-group date">
+                  <input type="text" name="filter_date_ektelesi_apo" value="{{ filter_date_ektelesi_apo }}" placeholder="" data-date-format="YYYY-MM-DD" id="input-date_ektelesi_apo" class="form-control" />
+                  <span class="input-group-btn">
+                  <button type="button" class="btn btn-default"><i class="bi bi-calendar"></i></button>
+                  </span></div>
+              </div> 
+            </div>
+			<div class="col-sm-3">
+			              
+              <div class="form-group">
+                <label class="control-label" for="input-date_ektelesi_ews">Ημερομηνία Εκτέλεσης Έως</label>
+                <div class="input-group date">
+                  <input type="text" name="filter_date_ektelesi_ews" value="{{ filter_date_ektelesi_ews }}" placeholder="" data-date-format="YYYY-MM-DD" id="input-date_ektelesi_ews" class="form-control" />
+                  <span class="input-group-btn">
+                  <button type="button" class="btn btn-default"><i class="bi bi-calendar"></i></button>
+                  </span></div>
+              </div> 
+            </div> 
+			
+			<div class="col-sm-3">
+			  
+              <div class="form-group">
+                <label class="control-label" for="input-date_deadline_apo">Deadline από</label>
+                <div class="input-group date">
+                  <input type="text" name="filter_date_deadline_apo" value="{{ filter_date_deadline_apo }}" placeholder="" data-date-format="YYYY-MM-DD" id="input-date_deadline_apo" class="form-control" />
+                  <span class="input-group-btn">
+                  <button type="button" class="btn btn-default"><i class="bi bi-calendar"></i></button>
+                  </span></div>
+              </div>
+			  
+			  
+            </div>
+			<div class="col-sm-3">
+			  
+              <div class="form-group">
+                <label class="control-label" for="input-date_deadline_ews">Deadline έως</label>
+                <div class="input-group date">
+                  <input type="text" name="filter_date_deadline_ews" value="{{ filter_date_deadline_ews }}" placeholder="" data-date-format="YYYY-MM-DD" id="input-date_deadline_ews" class="form-control" />
+                  <span class="input-group-btn">
+                  <button type="button" class="btn btn-default"><i class="bi bi-calendar"></i></button>
+                  </span></div>
+              </div>
+            </div>
+			
+			<div class="col-sm-3">
+			
+              <div class="form-group">
+                <label class="control-label" for="input-kostos">{{ entry_kostos }}</label>
+                <input type="number" name="filter_kostos" value="{{ filter_kostos }}" placeholder="{{ entry_kostos }}" id="input-kostos" class="form-control" />
+              </div>		  
+            </div>
+			
+			  <div class="col-sm-12">
+			  <a href="index.php?route=emticket/tracks&user_token={{ user_token }}" data-bs-toggle="tooltip" title="{{ statu.name }} Tickets" class="btn btn-primary">All </a>
+			  {% for statu in statuss %}
+					<a href="index.php?route=emticket/tracks&user_token={{ user_token }}&filter_ticket_status={{ statu.id }}" data-bs-toggle="tooltip" title="{{ statu.name }} Tickets" class="btn btn-primary" style="background:{{ statu.label_bg }} !important;">{{ statu.name }} <span class="badge">{{statu.getToalTichetByStatus}}</span></a>
+			{% endfor %}
+			</div>
+			  <button type="button" id="button-filter" class="btn btn-primary pull-right"><i class="fa fa-filter"></i> {{ button_filter }}</button>
+			
+             
+            </div>
+          </div>
+        </div>
+        <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-ticket">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <thead>
+                <tr>
+                  <td style="width: 1px;" class="text-center"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', this.checked);" /></td>
+                  <td class="text-left">{% if sort == 'ticket_id' %}
+                    <a href="{{ sort_id }}" class="{{ order|lower }}">{{ column_id }}</a>
+                    {% else %}
+                    <a href="{{ sort_id }}">{{ column_id }}</a>
+                    {% endif %}</td>
+					<td class="text-left">{% if sort == 'date_added' %}
+                    <a href="{{ sort_date_added }}" class="{{ order|lower }}">{{ column_date_added }}</a>
+                    {% else %}
+                    <a href="{{ sort_date_added }}">{{ column_date_added }}</a>
+                    {% endif %}</td>
+					<td class="text-left">{% if sort == 'customer' %}
+                    <a href="{{ customer }}" class="{{ order|lower }}">Customer Name</a>
+                    {% else %}
+                    <a href="{{ customer }}">Customer Name/</a>
+					<a href="{{ email }}">Email</a>
+                    {% endif %}</td>
+
+					<td>
+					{{ column_leptomereies }}
+					</td>                
+				  <td class="text-left">{% if sort == 'priority' %}
+                    <a href="{{ sort_priority }}" class="{{ order|lower }}">{{ column_priority }}</a>
+                    {% else %}
+                    <a href="{{ sort_priority }}">{{ column_priority }}</a>
+                    {% endif %}</td>
+					<td class="text-left">{% if sort == 'ticket_status' %}
+                    <a href="{{ sort_ticket_status }}" class="{{ order|lower }}">{{ column_ticket_status }}</a>
+                    {% else %}
+                    <a href="{{ sort_ticket_status }}">{{ column_ticket_status }}</a>
+                    {% endif %}</td>
+
+					<td>
+					{{ column_text_from_to }}
+					</td>
+					<td class="text-left">Μεταφορική Στοιχεία</td>
+                    
+					<td class="text-left"> Δελτία Topshop</td>
+					
+					<td class="text-left">{% if sort == 'dromologisi' %}
+                    <a href="{{ sort_dromologisi }}" class="{{ order|lower }}">{{ column_dromologisi }}</a>
+                    {% else %}
+                    <a href="{{ sort_dromologisi }}">{{ column_dromologisi }}</a>
+                    {% endif %}</td>
+					<td class="text-left">{% if sort == 'kostos' %}
+                    <a href="{{ sort_kostos }}" class="{{ order|lower }}">{{ column_kostos }}</a>
+                    {% else %}
+                    <a href="{{ sort_kostos }}">{{ column_kostos }}</a>
+                    {% endif %}</td>
+					<td class="text-right">Ενέργεια</td>
+                </tr>
+              </thead>
+              <tbody>
+				{% if tickets %}
+                {% for priority in tickets %}
+                <tr>
+                  <td class="text-center">{% if priority.ticket_id in selected %}
+                    <input type="checkbox" name="selected[]" value="{{ priority.ticket_id }}" checked="checked" />
+                    {% else %}
+                    <input type="checkbox" name="selected[]" value="{{ priority.ticket_id }}" />
+                    {% endif %}</td>
+                  <td class="text-left">#{{ priority.ticket_id }}</td>
+				  <td class="text-left">{{ priority.date_added }}</td> 
+				  <td class="text-left"><strong>{{ priority.firstname }}</strong><br>{{ priority.email }}</td>
+                  <td class="text-left">
+					  <strong>{{ entry_subject }}: </strong>{{ priority.subject }}<br>					  
+					  <strong>{{ entry_baros }}: </strong>{% if priority.baros == 1 %}
+											ΝΑΙ
+										{% else %}
+											ΟΧΙ
+										{% endif %}<br>
+					  
+				</td>
+                  <td class="text-left">{{ priority.priority }}</td>
+                  <td class="text-left">{{ priority.ticket_status }}</td>				   				  				
+				<td  class="text-left">
+					<strong>ΑΠΟ:</strong>
+					{{ priority.department_from_allo ? priority.department_from_allo : priority.department_from }}
+					<br>
+					<strong>ΠΡΟΣ:</strong>
+					{{ priority.department_to_allo ? priority.department_to_allo : priority.department_to }}
+					</td>
+				   <td class="text-left">{{ priority.metaforeas_name }} </br>Κωδικός voucher : 
+												<a href="{{ priority.metaforeas_track_url}}{{ priority.metaforiki_voucher }}" target="_blank" title="visit track page">{{ priority.metaforiki_voucher }}<a>
+												
+											</td>
+											</td>
+                  <td class="text-left">{%if priority.topshop_doctrnids %}
+													<table>
+													{% for index,doctrnid   in priority.topshop_doctrnids %}
+														<tr><td>{{loop.index}}.{{ doctrnid }}</td></tr>
+													{% endfor %} 
+													</table>
+												{% endif %}</td>
+  				  
+				  <td class="text-left">
+				  {{ priority.dromologisi_allo ? priority.dromologisi_allo : priority.dromologisi }}
+				 </td>  
+				   <td class="text-left">
+				  {{ priority.kostos }}
+				 </td> 
+                  <td class="text-right"> <a href="{{ priority.view }}" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-primary"><i class="fa fa-eye"></i></a></td>
+                </tr>
+                {% endfor %}
+				{% else %}
+                <tr>
+                  <td class="text-center" colspan="10">{{ text_no_results }}</td>
+                </tr>
+                 {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </form>
+        <div class="row">
+          <div class="col-sm-6 text-left">{{ pagination }}</div>
+          <div class="col-sm-6 text-right">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+ <script type="text/javascript"><!--
+$('#button-filter').on('click', function() {
+	url = 'index.php?route=emticket/tracks&user_token={{ user_token }}';
+	
+	
+	
+	var filter_email = $('input[name=\'filter_email\']').val();
+	
+	if (filter_email) {
+		url += '&filter_email=' + encodeURIComponent(filter_email);
+	}
+	var filter_name = $('input[name=\'filter_name\']').val();
+	
+	if (filter_name) {
+		url += '&filter_name=' + encodeURIComponent(filter_name);
+	}
+	
+	var filter_ticket_id = $('input[name=\'filter_ticket_id\']').val();
+	
+	if (filter_ticket_id) {
+		url += '&filter_ticket_id=' + encodeURIComponent(filter_ticket_id);
+	}
+	
+	var filter_subject = $('input[name=\'filter_subject\']').val();
+	
+	if (filter_subject) {
+		url += '&filter_subject=' + encodeURIComponent(filter_subject);
+	}
+	
+	var filter_priority = $('select[name=\'filter_priority\']').val();
+	
+	if (filter_priority != '*') {
+		url += '&filter_priority=' + encodeURIComponent(filter_priority);
+	}		
+	var filter_dromologisi = $('select[name=\'filter_dromologisi\']').val();
+	
+	if (filter_dromologisi != '*') {
+		url += '&filter_dromologisi=' + encodeURIComponent(filter_dromologisi);
+	}
+	var filter_department_from = $('select[name=\'filter_department_from\']').val();
+	
+	if (filter_department_from != '*') {
+		url += '&filter_department_from=' + encodeURIComponent(filter_department_from);
+	}	
+	var filter_department_from_allo = $('select[name=\'filter_department_from_allo\']').val();
+	
+	if (filter_department_from_allo != '*') {
+		url += '&filter_department_from_allo=' + encodeURIComponent(filter_department_from_allo);
+	}	
+	var filter_department_to = $('select[name=\'filter_department_to\']').val();
+	
+	if (filter_department_to != '*') {
+		url += '&filter_department_to=' + encodeURIComponent(filter_department_to);
+	}
+	var filter_department_to_allo = $('select[name=\'filter_department_to_allo\']').val();
+	
+	if (filter_department_to_allo != '*') {
+		url += '&filter_department_to_allo=' + encodeURIComponent(filter_department_to_allo);
+	}
+	var filter_ticket_status = $('select[name=\'filter_ticket_status\']').val();
+	
+	if (filter_ticket_status != '*') {
+		url += '&filter_ticket_status=' + encodeURIComponent(filter_ticket_status);
+	}		
+		
+	var filter_date_ektelesi_apo = $('input[name=\'filter_date_ektelesi_apo\']').val();
+	
+	if (filter_date_ektelesi_apo) {
+		url += '&filter_date_ektelesi_apo=' + encodeURIComponent(filter_date_ektelesi_apo);
+	}
+	var filter_date_ektelesi_ews = $('input[name=\'filter_date_ektelesi_ews\']').val();
+	
+	if (filter_date_ektelesi_ews) {
+		url += '&filter_date_ektelesi_ews=' + encodeURIComponent(filter_date_ektelesi_ews);
+	}	
+	var filter_date_deadline_apo = $('input[name=\'filter_date_deadline_apo\']').val();
+	
+	if (filter_date_deadline_apo) {
+		url += '&filter_date_deadline_apo=' + encodeURIComponent(filter_date_deadline_apo);
+	}
+	var filter_date_deadline_ews = $('input[name=\'filter_date_deadline_ews\']').val();
+	
+	if (filter_date_deadline_ews) {
+		url += '&filter_date_deadline_ews=' + encodeURIComponent(filter_date_deadline_ews);
+	}
+	var filter_kostos = $('input[name=\'filter_kostos\']').val();
+	
+	if (filter_kostos) {
+		url += '&filter_kostos=' + encodeURIComponent(filter_kostos);
+	}
+	location = url;
+});
+//--></script> 
+
+
+  <script type="text/javascript"><!--
+$('.date').datetimepicker({
+	pickTime: false
+});
+//--></script>
+{{ footer }}

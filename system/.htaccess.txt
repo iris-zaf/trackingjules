@@ -1,0 +1,13 @@
+# Block all files by default
+
+# Allow static assets (JS, CSS, images, etc.)
+<FilesMatch "\.(js|css|gif|png|jpg|woff|woff2|svg|cur)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# Allow barcode generator PHP file
+<Files "it_barcode.php">
+    Order Allow,Deny
+    Allow from all
+</Files>

@@ -1,0 +1,38 @@
+{% if _get.dev  %} 		
+		<footer id="footer" class="text-center">Zakcret Dev Team.2025</footer>
+	</div><!--container apo header -->
+{% else %}
+		</div><!-- container apo header -->
+		</div><!-- container row apo header -->
+	</main><!-- apo main -->
+	<footer id="footer" class="footer mt-auto text-center bg-dark-subtle ">
+		<span class="fw-semibold text-dark">{{ text_version }}</span></footer>	
+	<script type="text/javascript"><!--
+		$('#button-developer').on('click', function () {
+		  const $btn = $(this);
+		  const originalHtml = $btn.html();
+
+		  $.ajax({
+			url: 'index.php?route=common/developer&user_token={{ user_token }}',
+			dataType: 'html',
+			beforeSend: function () {
+			  $btn.prop('disabled', true)
+				  .html('<span class="spinner-border spinner-border-sm me-1"></span>{{ text_loading }}');
+			},
+			complete: function () {
+			  $btn.prop('disabled', false).html(originalHtml);
+			},
+			success: function (html) {
+			  $('#modal-developer').remove();
+			  $('body').prepend('<div id="modal-developer" class="modal">' + html + '</div>');
+			  $('#modal-developer').modal('show');
+			},
+			error: function (xhr, ajaxOptions, thrownError) {
+			  alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+			}
+		  });
+		});
+	</script>
+{% endif %}
+	</body>
+</html>

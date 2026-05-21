@@ -1,0 +1,134 @@
+{{ header }}{{ column_left }}
+
+<link href="view/tabulator/dist/css/tabulator_bootstrap5.min.css" rel="stylesheet">
+
+<div id="content">
+    <div class="page-header">
+        <div class="container-fluid">
+            <h1>{{ heading_title }}</h1>
+            <ul class="breadcrumb">
+                {% for breadcrumb in breadcrumbs %}
+                    <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="container-fluid">
+        {% if error_warning %}
+            <div class="alert alert-danger alert-dismissible">
+                {{ error_warning }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endif %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-auto">
+                        <label class="form-label mb-1">Barcode Scan</label>
+                        <input type="text" id="barcode-input" class="form-control" placeholder="π.χ. 0000077636">
+                    </div>
+                    <div class="col-auto">
+                        <button id="btn-search" class="btn btn-primary">Αναζήτηση</button>
+                        <button id="btn-clear" class="btn btn-secondary ms-1">Καθαρισμός</button>
+                    </div>
+                    <div class="col-auto align-self-end">
+                        <span id="result-count" class="text-muted small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="track-table" class="table-bordered table-striped table-sm thead-dark"></div>
+
+    </div>
+</div>
+
+<script type="text/javascript" src="view/tabulator/dist/js/tabulator.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () {
+
+    var ajaxURL = "index.php?route=tracking/istorikotita/getTrackDetailsAjax&user_token={{ user_token }}";
+
+    var table = new Tabulator("#track-table", {
+        data: [],
+        layout:         "fitDataStretch",
+		ajaxConfig:		"POST",
+		ajaxContentType:"json",
+        movableColumns: true,
+		movableRows: 	true,
+        height:         500,
+        pagination:     true,
+        paginationSize: 25,
+        paginationSizeSelector: [25, 50, 100, 200],
+        placeholder:    "Εισάγετε barcode για αναζήτηση.",
+        dataFiltered: function(filters, rows) {
+            $("#result-count").text(rows.length + " εγγραφές");
+        },
+        columns: [
+            { title: "Barcode",          field: "barcode_scan"},
+            { title: "Track ID",         field: "track_id"},
+            { title: "Detail Trans ID",  field: "detail_trans_id" },
+            { title: "Status",           field: "track_status_name",        
+                formatter: function(cell) {
+                    var v = cell.getValue();
+                    var cls = "bg-secondary";
+                    var l = v.toLowerCase();
+                    if (l.indexOf("παρ") >= 0) cls = "bg-success";
+                    if (l.indexOf("επι") >= 0) cls = "bg-danger";
+                    if (l.indexOf("μετ") >= 0) cls = "bg-primary";
+                    if (l.indexOf("εκκ") >= 0) cls = "bg-warning text-dark";
+                    return "<span class='badge " + cls + "'>" + v + "</span>";
+                }
+            },
+			 { title: "Status ID",       field: "track_status_id_scanned" },
+            { title: "Πελάτης (από)",   field: "customer_added"},
+            { title: "Παραλήπτης",      field: "customer_to"  },
+            { title: "Ημ/νία Scan",     field: "date_barcode_scanned" },
+            { title: "Ημ/νία Master",   field: "date_master" },
+            { title: "Mega Voucher",     field: "mega_voucher" },
+            { title: "Mega Voucher Σχ.",field: "mega_voucher_sxolia" },
+            { title: "Μεταφορέας",      field: "metaforeas_id" },
+            { title: "Hub",              field: "mega_hub_id_name_selected" },
+            { title: "Hub ID To",        field: "mega_hub_id_to" },
+            { title: "WMS ID",           field: "aberon_wms_id" },
+            { title: "Voucher Courier",  field: "voucher_courier" },
+            { title: "Voucher Zakcret", field: "voucher_zakcret" },
+            { title: "Topshop PL1",     field: "topshop_pl1" },
+            { title: "Packlist PL1",    field: "packlist_of_pl1" },
+            { title: "Topshop Doctrn",  field: "topshop_doctrn_id" },
+            { title: "Group Status",    field: "track_group_status_id" },
+           
+        ]
+    });
+
+    function doSearch() {
+        var barcode = $("#barcode-input").val().trim();
+        if (!barcode) return;
+
+        table.clearData();
+        table.clearHeaderFilter();
+
+        $.getJSON(ajaxURL + "&barcode_scan=" + encodeURIComponent(barcode), function(data) {
+            table.setData(data);
+            $("#result-count").text(data.length + " εγγραφές");
+        });
+    }
+
+    $("#btn-search").on("click", doSearch);
+
+    $("#barcode-input").on("keydown", function(e) {
+        if (e.key === "Enter") doSearch();
+    });
+
+    $("#btn-clear").on("click", function() {
+        $("#barcode-input").val("");
+        $("#result-count").text("");
+        table.clearHeaderFilter();
+        table.clearData();
+    });
+
+});
+</script>
+
+{{ footer }}

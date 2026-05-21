@@ -1,0 +1,57 @@
+{{ header }}
+<div class="card bg-body-tertiary">
+	<div class="card-body">
+		<h3 class="card-title"><i class="bi bi-truck"></i> ΛΙΣΤΑ Σκαναρισμένων Παραστατικών </h3>
+		<div class="table-responsive">
+			<table class="table table-bordered table-hover">
+				<thead class="table-info">
+					<tr>
+						<th >ΗΜΕΡΟΜΗΝΙΑ ΠΑΡΑΛΑΒΗΣ  {{date_added}}</th>
+						
+					</tr>
+				</thead>
+			</table>
+		</div>
+		<div class="table-responsive">
+			<table class="table table-bordered table-hover">
+				<thead class="table-info">
+					<tr>
+						<th style="width: 10%">customer_id_added</th>
+						<th style="width: 10%">#Track Id</th>
+						<th style="width: 10%">Track Id Group</th>
+						<th style="width: 20%">track_status_id</th>
+						<th style="width: 20%">customer_id_to</th>
+						<th style="width: 20%">barcode_scan</th>
+						<th style="width: 20%">no_api</th>
+						<th style="width: 25%">topshop_doctrn_id</th>						
+						<th style="width: 25%">aberon_wms_id</th>						
+						<th style="width: 25%">voucher_courier</th>						
+						<th style="width: 25%">date_added</th>						
+						<th style="width: 25%">detail_trans_id</th>						
+					</tr>
+				</thead>
+				<tbody>
+					{% if scanned %}
+                        {% for scan in scanned %}
+						<tr>					
+						<td>{{ scan.customer_id_added }}</td>
+						<td>${trackIdGroup}</strong></td>
+						<td>${barcode}</td>
+						<td>${customerFromName}</td>
+						<td>${customerToName}</td>
+						<td>${statusName}</td>
+						<td><small>${timestamp}</small></td>	
+						</tr>
+					  {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center">Δεν βρέθηκαν εγγραφές</td>
+                        </tr>
+                    {% endif %}
+				</tbody>
+			</table>
+		</div>
+	</div>	
+</div>
+
+{{ footer }}

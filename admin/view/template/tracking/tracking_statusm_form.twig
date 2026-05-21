@@ -1,0 +1,67 @@
+{{ header }}
+{{ column_left }}
+<div class="container-fluid">
+	<div class="container-fluid mt-4 mb-4">
+		<div class="float-end">
+			<button type="submit" form="form-track-group-status" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-success"><i class="bi bi-floppy-fill"></i></button>
+			<a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-warning"><i class="bi bi-reply-all-fill"></i></a>
+		</div>
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+			{% for breadcrumb in breadcrumbs %}
+				<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+			{% endfor %}
+			</ol>
+		</nav>
+	</div>
+	{% if error_warning %}
+		<div class="alert alert-danger alert-dismissible">
+			<i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+	{% endif %}
+	<div class="card col-7 bg-body-tertiary">
+		<div class="card-body">
+			<h3 class="card-title">
+				<i class="bi bi-list-ul"></i> {{ text_form }}
+			</h3>
+			<form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-track-group-status" >
+				<div class="mb-3 col-4  {% if not is_edit %}d-none{% endif %}">
+					<label class="form-label">Tracking Group Id</label>
+					<input type="text"  name="order_status[track_group_status_id]" value="{{ order_status.track_group_status_id }}" placeholder="{{ order_status.track_group_status_id }}" class="form-control " {% if is_edit %}disabled{% endif %}
+					/>     
+				</div>
+				<div class="mb-3 col-4 ">
+					<label class="form-label" for="input-tracking-group-status">Previous Group status</label>
+					<select name="order_status[track_group_status_id_previous]" id="input-tracking-group-status" 	class="form-control">
+						<option value="0">— Επιλογή —</option>
+						{% for order_status in order_statuses %}
+							{% if order_status.track_group_status_id == tracking_group_status_id %}
+								<option value="{{ order_status.track_group_status_id }}" selected="selected">{{ order_status.track_group_status_name }}</option>
+							{% else %}
+								<option value="{{ order_status.track_group_status_id }}">{{ order_status.track_group_status_name }}</option>
+							{% endif %}
+						{% endfor %}
+					</select>
+				</div>
+				<div class="mb-3">
+					<label class="form-label">Sort Order</label>
+					<input type="text"  name="order_status[sort_order]" value="{{ order_status.sort_order }}" placeholder="{{ order_status.sort_order }}" class="form-control"
+					/>
+					{% if error_name %}
+						<div class="text-danger small mt-1">{{ error_name }}</div>
+					{% endif %}
+				</div>
+				<div class="mb-3">
+					<label class="form-label">Status  name</label>
+					<input type="text"  name="order_status[track_group_status_name]" value="{{ order_status.track_group_status_name }}" placeholder="{{ order_status.track_group_status_name }}" class="form-control"
+					/>
+					{% if error_name %}
+						<div class="text-danger small mt-1">{{ error_name }}</div>
+					{% endif %}
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{{ footer }}

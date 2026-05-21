@@ -1,0 +1,90 @@
+{{ header }}{{ column_left }}
+  <div class="container-fluid">
+  <div class="row mt-4">
+	  <div class="col-12 d-flex align-items-center">
+		<h3 class="m-2">
+		  <i class="bi bi-pencil"></i> {{ text_form }}
+		</h3>
+		<div class="d-flex align-items-center gap-2">
+		 <button type="submit" form="form-country" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-success"><i class="bi bi-floppy2-fill"></i></button>
+		  <a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-warning"><i class="bi bi-reply-all"></i></a>
+		</div>
+	  </div>
+	</div>
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="bi bi-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-country" >
+          <div class="mb-3 required">
+            <label class="form-label" for="input-name">{{ entry_name }}</label>
+            <div class="col-sm-6">
+              <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control" />
+              {% if error_name %}
+              <div class="text-danger">{{ error_name }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="input-iso-code-2">{{ entry_iso_code_2 }}</label>
+            <div class="col-sm-6">
+              <input type="text" name="iso_code_2" value="{{ iso_code_2 }}" placeholder="{{ entry_iso_code_2 }}" id="input-iso-code-2" class="form-control" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="input-iso-code-3">{{ entry_iso_code_3 }}</label>
+            <div class="col-sm-6">
+              <input type="text" name="iso_code_3" value="{{ iso_code_3 }}" placeholder="{{ entry_iso_code_3 }}" id="input-iso-code-3" class="form-control" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="input-address-format"><span data-bs-toggle="tooltip" data-html="true" title="{{ help_address_format|escape('html') }}">{{ entry_address_format }}</span></label>
+            <div class="col-sm-6">
+              <textarea name="address_format" rows="5" placeholder="{{ entry_address_format }}" id="input-address-format" class="form-control">{{ address_format }}</textarea>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ entry_postcode_required }}</label>
+            <div class="col-sm-6">
+              <label class="radio-inline">
+                {% if postcode_required %}
+                <input type="radio" name="postcode_required" value="1" checked="checked" />
+                {{ text_yes }}
+                {% else %}
+                <input type="radio" name="postcode_required" value="1" />
+                {{ text_yes }}
+                {% endif %}
+              </label>
+              <label class="radio-inline">
+                {% if not postcode_required %}
+                <input type="radio" name="postcode_required" value="0" checked="checked" />
+                {{ text_no }}
+                {% else %}
+                <input type="radio" name="postcode_required" value="0" />
+                {{ text_no }}
+                {% endif %}
+              </label>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-6">
+              <select name="status" id="input-status" class="form-control">
+                {% if status %}
+                <option value="1" selected="selected">{{ text_enabled }}</option>
+                <option value="0">{{ text_disabled }}</option>
+                {% else %}
+                <option value="1">{{ text_enabled }}</option>
+                <option value="0" selected="selected">{{ text_disabled }}</option>
+                {% endif %}
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{{ footer }}

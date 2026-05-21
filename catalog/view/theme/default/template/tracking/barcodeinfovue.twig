@@ -1,0 +1,140 @@
+{{ header }}
+<style>
+{{ barcodeinfo_custom_css }}
+
+/*
+Source - https://stackoverflow.com/a
+Posted by Nenad Vracar
+Retrieved 2025-11-28, License - CC BY-SA 3.0
+*/
+
+ul.timeline {
+  list-style: none;
+}
+.timeline li {
+  position: relative;
+  padding: 10px;
+}
+.timeline li a {
+  color: gray;
+}
+.timeline li:before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #D8D8D8;
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  transform: translateY(-40%);
+}
+
+.timeline li:not(:last-child):after {
+  content: '';
+  width: 2px;
+  height: 100%;
+  background: #D8D8D8;
+  position: absolute;
+  left: -8px;
+  top: 50%;
+}
+</style>
+
+<div class="container mt-4" id="{{id_css_markup}}">
+  <div class="container-fluid mt-4 mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+      {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      {% endfor %}
+      </ol>
+    </nav>
+  </div>
+
+  <div class="row">
+    <div id="content" class="{{ class }}">
+      <form action="{{ action }}" method="post">
+        <div id="paralabi-form" class="form-horizontal" autocomplete="off">
+          <div class="shadow-sm hover-card bg-light border rounded p-4 mb-4 shadow-sm d-flex justify-content-center align-items-center bg-success-subtle">
+            <div class="row mb-3 container bg-success-subtle">
+              <div class="input-group input-group-sm">
+                <input type="text" class="form-control" name="barcode_scan" value="{{ barcode_scan }}"
+                  id="input-barcode_scan" placeholder="Σκανάρετε ή εισάγετε τον αριθμό παραστατικού" 
+                  aria-label="Σκανάρετε ή εισάγετε το barcode scan" aria-describedby="visible-addon">
+                <input type="text" class="form-control d-none" placeholder="Hidden input" 
+                  aria-label="Hidden input" aria-describedby="visible-addon">
+                <span class="input-group-text" id="visible-addon">
+                  <button class="btn btn-secondary rounded-0" type="submit" id="trackbtn">TRACK</button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {# vue #}
+        <div id="tracking-app">
+          <div v-if="items.length" class="card mb-3 shadow-sm rounded-0">
+            <div class="card-body border border-secondary">
+              <div class="text-muted small">
+                <span>
+                  <strong>Track Id: </strong>[[ trackId ]]
+                  <strong> Φορτωτική Id: </strong>[[ trackIdGroup ]]
+                </span>
+              </div>
+              <h3>Ιστορικό Δελτίου [[ barcode ]]</h3>
+              <hr />
+              <div class="text-success">
+                <span v-if="items[0] && items[0].customer_added">
+                  Από: [[ items[0].customer_added ]]
+                </span>
+                <span v-if="items[0] && items[0].customer_to">
+                  → Προς: [[ items[0].customer_to ]]
+                </span>
+              </div>
+              <ul class="timeline" v-if="items.length">
+                <li v-for="info in items" :key="info.detail_trans_id">
+                  [[ info.date_added ]]
+                  <div class="fw-bold">[[ info.track_status_name ]]</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div v-else class="alert alert-info mt-3">
+            Δεν βρέθηκαν πληροφορίες για αυτό το δελτίο.
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+	window.initialTrackingData = {{ tracking_detail_infos|json_encode|raw }};
+	window.initialTrackId = '{{ track_id }}';
+	window.initialTrackIdGroup = '{{ track_id_group }}';
+	window.initialBarcode = '{{ barcode_scan }}';
+</script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+  (function () {
+    const { createApp, ref } = Vue;
+
+    createApp({
+      delimiters: ['[[', ']]'],
+      setup() {
+        const items = ref(window.initialTrackingData || []);
+        const trackId = ref(window.initialTrackId || '');
+        const trackIdGroup = ref(window.initialTrackIdGroup || '');
+        const barcode = ref(window.initialBarcode || '');
+
+        return {
+          items,
+          trackId,
+          trackIdGroup,
+          barcode
+        };
+      }
+    }).mount('#tracking-app');
+  })();
+</script>
+{{ footer }}
